@@ -9,14 +9,14 @@
   "@context": "https://schema.org",
   "@type": "Dataset",
   "name": "AOP-Wiki multi-version RDF",
-  "description": "Every quarterly release of the AOP-Wiki (Adverse Outcome Pathways, regulatory toxicology) in RDF, 2018-04-01 to 2026-04-01, served as dated named graphs via a public SPARQL endpoint with an interactive analytics dashboard.",
+  "description": "Every quarterly release of the AOP-Wiki (Adverse Outcome Pathways, regulatory toxicology) in RDF{% if data_range %}, {{ data_range.first }} to {{ data_range.last }}{% endif %}, served as dated named graphs via a public SPARQL endpoint with an interactive analytics dashboard.",
   "url": "https://aopwiki-dashboard.vhp4safety.nl",
   "sameAs": "https://aopwiki-multirdf.vhp4safety.nl/sparql",
   "license": "https://creativecommons.org/licenses/by-sa/4.0/",
   "isAccessibleForFree": true,
   "keywords": ["adverse outcome pathway", "AOP-Wiki", "RDF", "SPARQL", "toxicology", "FAIR", "semantic web"],
   "identifier": "https://doi.org/10.5281/zenodo.13353286",
-  "temporalCoverage": "2018-04-01/2026-04-01",
+  {% if data_range %}"temporalCoverage": "{{ data_range.first }}/{{ data_range.last }}",{% endif %}
   {% if version and version != 'Unknown' %}"version": "{{ version }}",{% endif %}
   "creator": [
     {"@type": "Person", "name": "Marvin Martens", "identifier": "https://orcid.org/0000-0003-2230-0840"},

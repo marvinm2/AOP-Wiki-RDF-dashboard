@@ -14,8 +14,8 @@
            explore how the AOP-Wiki database evolves over time.</p>
         <p>The dashboard queries the AOP-Wiki SPARQL endpoint to generate
            visualizations of entity counts, data quality metrics, network topology,
-           and historical trends across <strong>33 quarterly snapshots
-           (2018-04-01 to 2026-04-01)</strong>. Every release is loaded as its own
+           and historical trends across {% if data_range %}<strong>{{ data_range.count }} quarterly snapshots
+           ({{ data_range.first }} to {{ data_range.last }})</strong>{% else %}all quarterly snapshots{% endif %}. Every release is loaded as its own
            dated named graph (<code>http://aopwiki.org/graph/YYYY-MM-DD</code>), so the
            full history of the resource is queryable from a single endpoint.</p>
     </div>

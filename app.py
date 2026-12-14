@@ -137,7 +137,7 @@ from plots import (
 )
 from plots.recovery import TrendPlotRecovery, result_has_usable_html, run_tasks_with_deadline
 from plots import query_store, data_api
-from plots.shared import get_version_registry, PLOTLY_HTML_CONFIG
+from plots.shared import get_version_registry, get_version_range, PLOTLY_HTML_CONFIG
 
 from usage_analytics import record_event, get_summary, init_db
 
@@ -368,6 +368,9 @@ def _rewarm_plot_cache(cache_key: str) -> bool:
 
 
 register_cache_rewarm(_rewarm_plot_cache)
+
+# Content types for image downloads: SVG is image/svg+xml, not image/svg (#281).
+IMAGE_EXPORT_MIMETYPES = {'png': 'image/png', 'svg': 'image/svg+xml'}
 
 # Pin latest version in caches so it is never evicted
 _latest_version = get_latest_version()
@@ -683,7 +686,7 @@ def _export_response(plot_name, *, filename_base=None, version=None, start=None,
             body = export_figure_as_image(plot_name, export_format, start=start, end=end, version=version)
             if not body:
                 return "No figure available for export", 404
-            mimetype = f'image/{export_format}'
+            mimetype = IMAGE_EXPORT_MIMETYPES[export_format]
         else:
             return f"Unsupported format: {export_format}. Use csv, png, or svg.", 400
 
@@ -1258,7 +1261,7 @@ def landing():
         except Exception:
             logger.warning("Landing: on-demand entity_counts recompute failed", exc_info=True)
 
-    return render_template("landing.html", version=latest_version, entity_counts=entity_counts, active_page='home')
+    return render_template("landing.html", version=latest_version, entity_counts=entity_counts, data_range=get_version_range(), active_page='home')
 
 
 @app.route("/snapshot")
@@ -1337,10 +1340,28 @@ def api_aops():
         return jsonify({'error': 'AOP list unavailable'}), 503
 
 
+# Crawlers fetching /download/ trigger server-side PNG/SVG exports and inflate
+# the usage counts; /api/ is data for the pages, not for indexing (#283).
+ROBOTS_TXT = "User-agent: *\nDisallow: /download/\nDisallow: /api/\n"
+FAVICON_FILE = "images/AOP_flavico_UM.png"
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Keep crawlers off the export and API routes (#283)."""
+    return Response(ROBOTS_TXT, mimetype="text/plain")
+
+
+@app.route("/favicon.ico")
+def favicon():
+    """Serve the site icon that base.html already links (#283)."""
+    return app.send_static_file(FAVICON_FILE)
+
+
 @app.route("/about")
 def about():
     """Serve the About page with project info, funding, and contact links."""
-    return render_template("about.html", active_page='about', ontology_caches=_ontology_cache_dates())
+    return render_template("about.html", active_page='about', ontology_caches=_ontology_cache_dates(), data_range=get_version_range())
 
 
 @app.route("/api/network/graph")
