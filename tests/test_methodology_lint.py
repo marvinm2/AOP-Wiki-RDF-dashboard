@@ -530,3 +530,73 @@ def test_lint06_all_passed_message():
     # The summary header reports zero failures and zero warnings.
     assert "0 failures" in md
     assert "0 warnings" in md
+
+
+# ---------------------------------------------------------------------------
+# #285: LINT-04 follows helper calls; additional_queries are linted
+# ---------------------------------------------------------------------------
+
+
+def test_lint04_follows_helper_calls(tmp_path):
+    (tmp_path / "a.py").write_text(
+        "def _fetch(v):\n"
+        "    run_sparql_query_with_retry('Q1')\n"
+        "    return run_sparql_query('Q2')\n"
+        "def plot_latest_delegating():\n"
+        "    _fetch(1)\n"
+        "    return _fetch(2)\n"
+    )
+    (tmp_path / "b.py").write_text(
+        "def run_sparql_query_with_retry(q):\n"
+        "    return run_sparql_query(q)\n"
+        "def plot_latest_cross_file():\n"
+        "    return _fetch(3)\n"
+        "def plot_latest_recursive(n):\n"
+        "    run_sparql_query('Q')\n"
+        "    return plot_latest_recursive(n - 1)\n"
+    )
+    counts = lint_methodology.scan_plots_dir(tmp_path)
+    assert counts["plot_latest_delegating"] == 4
+    assert counts["plot_latest_cross_file"] == 2
+    assert counts["plot_latest_recursive"] == 1
+    assert "run_sparql_query_with_retry" not in counts
+    direct = lint_methodology.scan_plots_dir(tmp_path, follow_helpers=False)
+    assert "plot_latest_delegating" not in direct
+
+    entry = {"sparql": "SELECT 1"}
+    via_helper = lint_methodology.check_lint_04(
+        "latest_delegating", entry, counts, None, direct)
+    assert via_helper["severity"] == "warn"
+    assert "helpers" in via_helper["message"]
+    assert lint_methodology.check_lint_04(
+        "latest_delegating", {"queries": [{"query": "Q"}] * 4}, counts, None, direct) is None
+
+
+def test_lint04_direct_overrun_still_fails(tmp_path):
+    (tmp_path / "a.py").write_text(
+        "def plot_latest_x():\n"
+        "    run_sparql_query('Q1')\n"
+        "    run_sparql_query('Q2')\n"
+    )
+    counts = lint_methodology.scan_plots_dir(tmp_path)
+    direct = lint_methodology.scan_plots_dir(tmp_path, follow_helpers=False)
+    finding = lint_methodology.check_lint_04("latest_x", {"sparql": "Q"}, counts, None, direct)
+    assert finding["severity"] == lint_methodology.LINT_04_SEVERITY
+
+
+def test_additional_queries_are_iterated_and_disclosed():
+    entry = {
+        "sparql": "MAIN",
+        "additional_queries": [{"label": "Extra A", "query": "QA"}, {"label": "Extra B", "query": "QB"}],
+    }
+    got = list(lint_methodology._iter_queries(entry))
+    assert got == [(0, "View SPARQL Query", "MAIN"), (1, "Extra A", "QA"), (2, "Extra B", "QB")]
+    counts = {"plot_latest_y": 3}
+    assert lint_methodology.check_lint_04("latest_y", entry, counts) is None
+
+
+def test_help_shows_real_call_budget_default(capsys):
+    with pytest.raises(SystemExit):
+        lint_methodology.main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert f"(default: {lint_methodology.DEFAULT_CALL_BUDGET})" in out

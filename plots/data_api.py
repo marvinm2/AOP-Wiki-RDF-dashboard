@@ -124,6 +124,10 @@ def disclosed_queries(note: Optional[dict], graph_uri: Optional[str]) -> List[Di
         items = [{"caption": "", "query": q} for q in note["sparql"]]
     else:
         items = []
+    # Legacy extra panels (organ-coverage family), rendered by the template too (#285).
+    for extra in note.get("additional_queries") or []:
+        if isinstance(extra, dict):
+            items.append({"caption": extra.get("label", ""), "query": extra.get("query", "")})
     if graph_uri:
         for item in items:
             item["query"] = item["query"].replace("__GRAPH_URI__", f"<{graph_uri}>")

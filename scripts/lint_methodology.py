@@ -113,18 +113,30 @@ def _iter_queries(entry: dict):
       ``"View SPARQL Query"`` (or ``entry["sparql_label"]`` if set).
     - ``entry["sparql"]`` is a list (legacy alt) → yields one per string with
       caption ``"Query N"``.
+
+    Legacy ``entry["additional_queries"]`` (``{label, query}`` dicts, the
+    organ-coverage family) are rendered with Run/Copy buttons too, so they are
+    yielded after the main queries and linted like them (#285).
     """
+    i = -1
     if isinstance(entry.get("queries"), list):
         for i, q in enumerate(entry["queries"]):
             if isinstance(q, dict):
                 yield i, q.get("caption", f"Query {i+1}"), q.get("query", "")
-        return
-    disclosed = entry.get("sparql")
-    if isinstance(disclosed, str):
-        yield 0, entry.get("sparql_label", "View SPARQL Query"), disclosed
-    elif isinstance(disclosed, list):
-        for i, q in enumerate(disclosed):
-            yield i, f"Query {i+1}", q if isinstance(q, str) else ""
+    else:
+        disclosed = entry.get("sparql")
+        if isinstance(disclosed, str):
+            i = 0
+            yield 0, entry.get("sparql_label", "View SPARQL Query"), disclosed
+        elif isinstance(disclosed, list):
+            for i, q in enumerate(disclosed):
+                yield i, f"Query {i+1}", q if isinstance(q, str) else ""
+    extra = entry.get("additional_queries")
+    if isinstance(extra, list):
+        for q in extra:
+            if isinstance(q, dict):
+                i += 1
+                yield i, q.get("label", f"Query {i+1}"), q.get("query", "")
 
 
 def _finding_name(name: str, caption: str, total: int) -> str:
@@ -401,17 +413,23 @@ def resolve_latest_graph_uri(
 # ---------------------------------------------------------------------------
 
 
-def count_sparql_calls_per_function(path: pathlib.Path) -> dict[str, int]:
-    """Count SPARQL helper calls per function in one ``.py`` file.
+def _called_name(call: ast.Call) -> Optional[str]:
+    """``helper`` for both ``helper()`` and ``obj.helper()``."""
+    func = call.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    if isinstance(func, ast.Name):
+        return func.id
+    return None
+
+
+def _scan_file(path: pathlib.Path) -> dict[str, tuple[int, list[str]]]:
+    """``{function: (direct helper calls, [names of other functions called])}``.
 
     Parses the file with ``ast.parse`` (Pitfall P2: NEVER import it) and walks
-    each ``FunctionDef`` / ``AsyncFunctionDef``. Counts ``Call`` nodes whose
-    ``func.attr`` (for ``obj.helper()``) or ``func.id`` (for ``helper()``)
-    appears in ``SPARQL_HELPER_NAMES``.
-
-    Returns ``{function_name: count}`` only for functions with at least one
-    helper call. Functions with zero matches are omitted to keep the merged
-    map small.
+    each ``FunctionDef`` / ``AsyncFunctionDef``. A call counts as a SPARQL
+    call when its name is in ``SPARQL_HELPER_NAMES``; every other called name
+    is kept (one entry per call site) so ``scan_plots_dir`` can follow it.
     """
     try:
         source = path.read_text(encoding="utf-8")
@@ -422,44 +440,77 @@ def count_sparql_calls_per_function(path: pathlib.Path) -> dict[str, int]:
     except SyntaxError:
         return {}
 
-    counts: dict[str, int] = {}
+    graph: dict[str, tuple[int, list[str]]] = {}
     for node in ast.walk(tree):
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
-        n = 0
+        n, callees = 0, []
         for child in ast.walk(node):
             if not isinstance(child, ast.Call):
                 continue
-            func = child.func
-            name: Optional[str] = None
-            if isinstance(func, ast.Attribute):
-                name = func.attr
-            elif isinstance(func, ast.Name):
-                name = func.id
-            if name and name in SPARQL_HELPER_NAMES:
+            name = _called_name(child)
+            if not name:
+                continue
+            if name in SPARQL_HELPER_NAMES:
                 n += 1
-        if n > 0:
-            counts[node.name] = n
-    return counts
+            elif name != node.name:
+                callees.append(name)
+        prev_n, prev_callees = graph.get(node.name, (0, []))
+        graph[node.name] = (prev_n + n, prev_callees + callees)
+    return graph
 
 
-def scan_plots_dir(plots_dir: pathlib.Path) -> dict[str, int]:
-    """Walk ``plots_dir`` for ``*.py`` files and merge per-function call counts.
+def count_sparql_calls_per_function(path: pathlib.Path) -> dict[str, int]:
+    """Count SPARQL helper calls made directly in each function of one file.
+
+    Returns ``{function_name: count}`` only for functions with at least one
+    direct helper call. ``scan_plots_dir`` adds the calls made through helper
+    functions.
+    """
+    return {fn: n for fn, (n, _) in _scan_file(path).items() if n > 0}
+
+
+def scan_plots_dir(plots_dir: pathlib.Path, follow_helpers: bool = True) -> dict[str, int]:
+    """Per-function SPARQL call counts over ``plots_dir/*.py``, helpers followed.
 
     One level deep — the dashboard's ``plots/`` package is flat. Skips
-    ``__pycache__`` and any hidden directory. Defensive merge: if two files
-    define the same function name, sum the counts.
+    ``__pycache__`` and any hidden directory. Builds a call graph by function
+    name across all files (if two files define the same name, their direct
+    counts and callees are merged) and counts, for each function, its own
+    helper calls plus those of every plots function it calls, once per call
+    site (#285: producers that delegate to a ``_fetch_*`` helper used to count
+    as 0). Calls to the SPARQL helpers themselves are leaves, so the retry
+    wrapper's internal call is not counted twice. Recursion counts once.
+    With ``follow_helpers=False`` only the direct calls are counted.
     """
-    merged: dict[str, int] = {}
+    graph: dict[str, tuple[int, list[str]]] = {}
     if not plots_dir.exists() or not plots_dir.is_dir():
-        return merged
+        return {}
     for py in sorted(plots_dir.glob("*.py")):
         if py.name.startswith("."):
             continue
-        per_file = count_sparql_calls_per_function(py)
-        for fn, n in per_file.items():
-            merged[fn] = merged.get(fn, 0) + n
-    return merged
+        for fn, (n, callees) in _scan_file(py).items():
+            prev_n, prev_callees = graph.get(fn, (0, []))
+            graph[fn] = (prev_n + n, prev_callees + callees)
+
+    if not follow_helpers:
+        return {fn: n for fn, (n, _) in graph.items() if n > 0 and fn not in SPARQL_HELPER_NAMES}
+
+    memo: dict[str, int] = {}
+
+    def total(fn: str, stack: frozenset) -> int:
+        if fn in memo:
+            return memo[fn]
+        n, callees = graph[fn]
+        for callee in callees:
+            if callee in graph and callee not in stack and callee not in SPARQL_HELPER_NAMES:
+                n += total(callee, stack | {callee})
+        if not stack - {fn}:
+            memo[fn] = n
+        return n
+
+    merged = {fn: total(fn, frozenset({fn})) for fn in graph if fn not in SPARQL_HELPER_NAMES}
+    return {fn: n for fn, n in merged.items() if n > 0}
 
 
 def load_note_producers(plots_dir: pathlib.Path) -> dict[str, list[str]]:
@@ -492,6 +543,7 @@ def check_lint_04(
     entry: dict,
     plot_call_counts: dict[str, int],
     producers: Optional[list[str]] = None,
+    direct_call_counts: Optional[dict[str, int]] = None,
 ) -> Optional[dict]:
     """Soft-warn when a plot function issues more calls than the entry discloses.
 
@@ -516,27 +568,28 @@ def check_lint_04(
     count, func_name = max(counted)
     if not count:
         return None
-    if isinstance(entry.get("queries"), list):
-        disclosed_count = len(entry["queries"])
-    else:
-        disclosed = entry.get("sparql")
-        if isinstance(disclosed, str):
-            disclosed_count = 1
-        elif isinstance(disclosed, list):
-            disclosed_count = len(disclosed)
-        else:
-            return None
+    disclosed_count = len(list(_iter_queries(entry)))
+    if not disclosed_count:
+        return None
     if count <= disclosed_count:
         return None
+    # Overruns that only show up once helper functions are followed (#285)
+    # are a warning: the static count includes alternative branches and
+    # version/label lookups that a note may reasonably leave out. Direct
+    # overruns stay a hard failure.
+    via_helpers = (
+        direct_call_counts is not None
+        and direct_call_counts.get(func_name, 0) <= disclosed_count
+    )
     return {
         "name": name,
         "check": "LINT-04",
-        "severity": LINT_04_SEVERITY,
+        "severity": "warn" if via_helpers else LINT_04_SEVERITY,
         "message": (
-            f"Plot function {func_name} issues {count} SPARQL calls but "
-            f"methodology entry discloses only {disclosed_count} query "
-            "string(s). After the multi-query schema migration "
-            "(issue #40), this will become a hard failure."
+            f"Plot function {func_name} issues {count} SPARQL calls"
+            + (" (counting the plots helpers it calls)" if via_helpers else "")
+            + f" but methodology entry discloses only {disclosed_count} "
+            "query string(s)."
         ),
     }
 
@@ -753,9 +806,11 @@ def run_lint(
     enforce_call_budget(notes, budget=budget, no_network=no_network)
 
     plot_call_counts: dict[str, int] = {}
+    direct_call_counts: dict[str, int] = {}
     note_producers: dict[str, list[str]] = {}
     if plots_dir is not None:
         plot_call_counts = scan_plots_dir(plots_dir)
+        direct_call_counts = scan_plots_dir(plots_dir, follow_helpers=False)
         note_producers = load_note_producers(plots_dir)
 
     query_cache: dict = {}  # wrapped query -> outcome: a query several notes share is sent once
@@ -772,7 +827,8 @@ def run_lint(
             continue
         static = check_lint_03(name, entry)
         lint03_failed = bool(static)
-        lint04 = check_lint_04(name, entry, plot_call_counts, note_producers.get(name))
+        lint04 = check_lint_04(name, entry, plot_call_counts, note_producers.get(name),
+                               direct_call_counts)
         if lint04 is not None:
             static = static + [lint04]
         per_entry.append((name, entry, static, not no_network and _needs_endpoint(entry, lint03_failed)))
@@ -839,7 +895,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help=(
                             "LINT-05 entry-count ceiling. The lint refuses to "
                             "start when the methodology JSON has more than "
-                            "this many entries (default: 50)."
+                            "this many entries (default: %(default)s)."
                         ))
     args = parser.parse_args(argv)
 
