@@ -15,9 +15,11 @@ LINT-02  Empty-result drift against the latest snapshot (endpoint returns 200
 LINT-03  ``latest_*`` entry lacks a latest-snapshot constraint: it has neither
          the ``__GRAPH_URI__`` substitution marker nor the combination of
          ``ORDER BY DESC(?graph)``, ``LIMIT 1`` and ``STRSTARTS(STR(?graph)``.
-LINT-04  (soft warn this phase, see D2 in 11-CONTEXT.md) Plot function issues
-         more SPARQL calls than the methodology entry discloses. Detected
-         purely via AST scan of ``plots/*.py`` — the file is never imported.
+LINT-04  Plot function issues more SPARQL calls than the methodology entry
+         discloses (``queries``/``sparql`` plus ``additional_queries``).
+         Detected purely via AST scan of ``plots/*.py`` — the file is never
+         imported. Calls made through other plots functions are followed; an
+         overrun only visible through them is a warning, a direct one fails.
 LINT-05  Endpoint-call budget guard: refuse to start when the methodology JSON
          has more entries than the configured budget (default 100). An entry
          whose every query repeats an earlier entry's costs no call (each
