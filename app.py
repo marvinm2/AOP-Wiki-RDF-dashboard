@@ -1340,6 +1340,24 @@ def api_aops():
         return jsonify({'error': 'AOP list unavailable'}), 503
 
 
+# Crawlers fetching /download/ trigger server-side PNG/SVG exports and inflate
+# the usage counts; /api/ is data for the pages, not for indexing (#283).
+ROBOTS_TXT = "User-agent: *\nDisallow: /download/\nDisallow: /api/\n"
+FAVICON_FILE = "images/AOP_flavico_UM.png"
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Keep crawlers off the export and API routes (#283)."""
+    return Response(ROBOTS_TXT, mimetype="text/plain")
+
+
+@app.route("/favicon.ico")
+def favicon():
+    """Serve the site icon that base.html already links (#283)."""
+    return app.send_static_file(FAVICON_FILE)
+
+
 @app.route("/about")
 def about():
     """Serve the About page with project info, funding, and contact links."""
