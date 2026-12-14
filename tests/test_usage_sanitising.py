@@ -7,6 +7,7 @@ including rows stored before the checks existed.
 """
 from __future__ import annotations
 
+import ast
 import importlib
 import json
 import os
@@ -77,12 +78,19 @@ def test_normalise_version(usage, raw, expected):
     assert usage.normalise_version(raw) == expected
 
 
+def _app_page_labels() -> set[str]:
+    """The values of app.PAGE_LABELS, read from the source (importing app runs the startup)."""
+    for node in ast.parse((_DASHBOARD_ROOT / "app.py").read_text()).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "PAGE_LABELS" for t in node.targets):
+            return set(ast.literal_eval(node.value).values())
+    raise AssertionError("PAGE_LABELS not found in app.py")
+
+
 def test_every_plot_and_page_name_the_app_logs_passes(usage):
     from plots import registry
-    names = set(registry.BY_ID) | set(registry.DOWNLOAD_ALIASES) | {
-        "home", "snapshot", "trends", "network", "about",  # app.PAGE_LABELS
-        "network_metrics", "network_graph",
-    }
+    pages = _app_page_labels()
+    assert {"home", "snapshot", "trends", "network", "about"} <= pages
+    names = set(registry.BY_ID) | set(registry.DOWNLOAD_ALIASES) | pages | {"network_metrics", "network_graph"}
     assert {n for n in names if usage.normalise_name(n) != n} == set()
     assert usage.normalise_name("x<script>") == usage.INVALID
     assert usage.normalise_name("a" * 101) == usage.INVALID
