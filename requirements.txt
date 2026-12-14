@@ -28,7 +28,7 @@ itsdangerous==2.2.0
     # via flask
 jinja2==3.1.6
     # via flask
-kaleido==1.5.0
+kaleido==1.5.2
     # via -r requirements.in
 logistro==2.0.1
     # via
@@ -56,7 +56,7 @@ pandas==2.3.3
     # via -r requirements.in
 platformdirs==4.13.5
     # via choreographer
-plotly==7.1.0
+plotly==7.2.0
     # via -r requirements.in
 pyparsing==3.3.3
     # via rdflib
