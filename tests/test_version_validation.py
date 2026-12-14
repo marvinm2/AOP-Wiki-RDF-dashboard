@@ -155,3 +155,28 @@ def test_pages_drop_bad_version_and_fall_back_to_latest(client):
 def test_requests_without_version_are_untouched(client):
     with client.application.test_request_context("/api/plot/latest_entity_counts"):
         assert client.application.preprocess_request() is None
+
+
+def test_pages_keep_wellformed_versions_when_registry_is_empty(client, monkeypatch):
+    """With no registry (endpoint down, offline browser tests), pages keep a
+    well-formed version for the browser but still drop a crafted one; data
+    routes stay strict."""
+    from plots import shared
+    monkeypatch.setattr(shared.get_version_registry(), "versions", lambda: [])
+
+    resp = client.get(f"/diff?version={KNOWN[0]}&against={KNOWN[2]}")
+    assert resp.status_code == 200
+
+    # /diff itself maps ?a=/?b= onto ?against=/?version=; the values survive.
+    resp = client.get(f"/diff?a={KNOWN[2]}&b={KNOWN[0]}")
+    location = resp.headers["Location"]
+    assert f"against={KNOWN[2]}" in location and f"version={KNOWN[0]}" in location
+
+    resp = client.get(f"/diff?version={INJECTION}&a={KNOWN[2]}")
+    assert resp.status_code == 302
+    location = resp.headers["Location"]
+    assert "version=" not in location and f"a={KNOWN[2]}" in location
+
+    resp = client.get(f"/api/plot/latest_entity_counts?version={KNOWN[0]}")
+    assert resp.status_code == 400
+    assert client.plot_calls == []

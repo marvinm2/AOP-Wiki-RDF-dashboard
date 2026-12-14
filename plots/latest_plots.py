@@ -2854,8 +2854,8 @@ def plot_latest_ontology_diversity(version: str = None) -> str:
 def _resolve_target_graph(version: str = None) -> tuple[str, str] | None:
     """Return ``(graph_iri, version_label)`` for the given version, or None on failure."""
     if version:
-        graph_iri = graph_iri(version)
-        return graph_iri, version
+        graph = graph_iri(version)
+        return graph, version
 
     version_query = """
     SELECT ?graph
@@ -2870,8 +2870,8 @@ def _resolve_target_graph(version: str = None) -> tuple[str, str] | None:
     results = run_sparql_query(version_query)
     if not results:
         return None
-    graph_iri = results[0]["graph"]["value"]
-    return graph_iri, graph_iri.rsplit("/", 1)[-1]
+    graph = results[0]["graph"]["value"]
+    return graph, graph.rsplit("/", 1)[-1]
 
 
 def _query_aop_signal_rows(target_graph: str) -> list[dict]:

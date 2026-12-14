@@ -205,8 +205,8 @@ def _resolve_target_graph(version: str = None) -> Optional[Tuple[str, str]]:
     """)
     if not results:
         return None
-    graph_iri = results[0]["graph"]["value"]
-    return graph_iri, graph_iri.rsplit("/", 1)[-1]
+    graph = results[0]["graph"]["value"]
+    return graph, graph.rsplit("/", 1)[-1]
 
 
 def _query_domain_members(target_graph: str, term_iris: Sequence[str]) -> Dict[str, Set[str]]:
