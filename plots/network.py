@@ -47,16 +47,18 @@ _network_cache: Dict = {}
 _network_lock = threading.Lock()
 
 
-def build_aop_network(version: Optional[str] = None) -> nx.Graph:
+def build_aop_network(version: Optional[str] = None) -> nx.DiGraph:
     """Build KE-KER network graph from SPARQL endpoint data.
 
     Queries the SPARQL endpoint with 2 bulk queries against the latest version
     graph to retrieve Key Events and Key Event Relationships. Builds a NetworkX
-    undirected graph with KE nodes and KER edges.
+    directed graph with KE nodes and one upstream -> downstream edge per KER
+    (#284), so a reciprocal pair (A -> B and B -> A) stays two edges.
 
     Returns:
-        nx.Graph: NetworkX graph with KE node attributes (type, label, uri,
-            wiki_url) and KER edge attributes (type='ker').
+        nx.DiGraph: NetworkX graph with KE node attributes (type, label, uri,
+            wiki_url) and KER edge attributes (type='ker', uri = the KER IRI,
+            kers = every KER IRI on that upstream -> downstream pair).
     """
     version = version or get_latest_version()
     target_graph = f"http://aopwiki.org/graph/{version}"
@@ -89,8 +91,8 @@ def build_aop_network(version: Optional[str] = None) -> nx.Graph:
     }}
     """
 
-    # Build NetworkX graph
-    G = nx.Graph()
+    # Build NetworkX graph: directed, upstream KE -> downstream KE (#284)
+    G = nx.DiGraph()
 
     # Add KE nodes
     ke_results = run_sparql_query_with_retry(ke_query)
@@ -113,7 +115,14 @@ def build_aop_network(version: Optional[str] = None) -> nx.Graph:
         up_id = r['upstream']['value'].split('/')[-1]
         down_id = r['downstream']['value'].split('/')[-1]
         if up_id in G and down_id in G:
-            G.add_edge(up_id, down_id, type='ker')
+            ker_uri = r['ker']['value']
+            if G.has_edge(up_id, down_id):
+                # A second KER on the same upstream -> downstream pair: keep it
+                # on the edge so the Cytoscape export still has one edge per KER.
+                G.edges[up_id, down_id]['kers'].append(ker_uri)
+            else:
+                G.add_edge(up_id, down_id, type='ker', uri=ker_uri, kers=[ker_uri],
+                           order=ker_count)
             ker_count += 1
     logger.info(f"Added {ker_count} KER edges")
 
@@ -122,6 +131,27 @@ def build_aop_network(version: Optional[str] = None) -> nx.Graph:
         f"{G.number_of_edges()} edges"
     )
     return G
+
+
+def count_kers(G: nx.Graph) -> int:
+    """Number of KERs in the graph: one per KER IRI, not per KE pair (#284)."""
+    return sum(len(d.get('kers') or [None]) for _, _, d in G.edges(data=True))
+
+
+def undirected_projection(G: nx.Graph) -> nx.Graph:
+    """The undirected KE graph the metrics, communities and layout use (#284).
+
+    Same as ``G.to_undirected()`` (a reciprocal KER pair becomes one link), but
+    edges go in in KER order, so Louvain and the spring layout, which depend on
+    adjacency order, give the results they gave on the old undirected build.
+    """
+    if not G.is_directed():
+        return G
+    U = nx.Graph()
+    U.add_nodes_from(G.nodes(data=True))
+    edges = sorted(G.edges(data=True), key=lambda e: e[2].get('order', 0))
+    U.add_edges_from(edges)
+    return U
 
 
 def detect_ke_roles(target_graph: str) -> Dict[str, str]:
@@ -189,6 +219,10 @@ def compute_network_metrics(G: nx.Graph) -> Tuple[pd.DataFrame, List[Dict]]:
     and PageRank for all nodes. Runs Louvain community detection with a fixed
     seed for deterministic results.
 
+    All metrics are computed on the undirected projection of the KER graph
+    (``G.to_undirected()``), as they always have been: two KEs linked in both
+    directions count as one link, and paths ignore KER direction (#284).
+
     Args:
         G: NetworkX graph as built by build_aop_network().
 
@@ -216,6 +250,9 @@ def compute_network_metrics(G: nx.Graph) -> Tuple[pd.DataFrame, List[Dict]]:
                      'pagerank', 'community']
         )
         return empty_df, []
+
+    # Metrics keep their undirected meaning on the directed KER graph (#284)
+    G = undirected_projection(G)
 
     # Compute centrality metrics
     degree = nx.degree_centrality(G)
@@ -300,7 +337,8 @@ def graph_to_cytoscape_json(
         List of Cytoscape.js element dicts. Node elements have 'data' with
         keys: id, label, type, degree, betweenness, closeness, pagerank,
         community, color, uri, wiki_url. Edge elements have 'data' with
-        keys: source, target, type.
+        keys: source, target, type, plus id and uri (the KER IRI)
+        when the edge carries one.
 
     Example:
         >>> elements = graph_to_cytoscape_json(G, metrics_df)
@@ -345,15 +383,22 @@ def graph_to_cytoscape_json(
                 element['position'] = {'x': float(pos[0]), 'y': float(pos[1])}
             elements.append(element)
 
-    # Add edges
+    # Add edges: one per KER, upstream (source) -> downstream (target) (#284).
+    # An undirected graph has no reliable orientation, so it is refused.
+    if not G.is_directed():
+        raise ValueError("graph_to_cytoscape_json needs the directed KER graph")
     for u, v, edge_data in G.edges(data=True):
-        elements.append({
-            'data': {
+        kers = edge_data.get('kers') or [edge_data.get('uri', '')]
+        for ker_uri in kers:
+            data = {
                 'source': str(u),
                 'target': str(v),
                 'type': edge_data.get('type', 'unknown'),
             }
-        })
+            if ker_uri:
+                data['id'] = 'KER_' + ker_uri.rstrip('/').split('/')[-1]
+                data['uri'] = ker_uri
+            elements.append({'data': data})
 
     logger.info(
         f"Cytoscape JSON: {len([e for e in elements if 'source' not in e['data']])} nodes, "
@@ -438,8 +483,10 @@ def _compute_network() -> Dict:
             node_id = row['id']
             metrics_df.at[idx, 'type'] = roles.get(str(node_id), 'KE')
 
-        # Compute deterministic layout (D-06)
-        positions = nx.spring_layout(G, seed=42, scale=1000)
+        # Compute deterministic layout (D-06) on the undirected projection, so
+        # the picture does not depend on KER direction (#284)
+        positions = nx.spring_layout(undirected_projection(G), seed=42, scale=1000)
+        ker_total = count_kers(G)
 
         # Convert to Cytoscape.js JSON
         elements = graph_to_cytoscape_json(G, metrics_df, roles=roles, positions=positions)
@@ -452,9 +499,9 @@ def _compute_network() -> Dict:
             'version': version,
             'stats': {
                 'nodes': G.number_of_nodes(),
-                'edges': G.number_of_edges(),
+                'edges': ker_total,
                 'ke_count': G.number_of_nodes(),
-                'ker_count': G.number_of_edges(),
+                'ker_count': ker_total,
                 'communities': len(communities_list),
                 'mie_count': sum(1 for v in roles.values() if v == 'MIE'),
                 'ao_count': sum(1 for v in roles.values() if v == 'AO'),
@@ -469,7 +516,7 @@ def _compute_network() -> Dict:
 
         logger.info(
             f"Network data computed and cached: "
-            f"{G.number_of_nodes()} nodes, {G.number_of_edges()} edges, "
+            f"{G.number_of_nodes()} nodes, {ker_total} KER edges, "
             f"{len(communities_list)} communities"
         )
         return result
