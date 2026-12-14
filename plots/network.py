@@ -32,6 +32,7 @@ from typing import Dict, List, Optional, Tuple
 import networkx as nx
 import pandas as pd
 
+from .versions import graph_iri
 from .shared import (
     BRAND_COLORS,
     _plot_data_cache,
@@ -61,7 +62,7 @@ def build_aop_network(version: Optional[str] = None) -> nx.DiGraph:
             kers = every KER IRI on that upstream -> downstream pair).
     """
     version = version or get_latest_version()
-    target_graph = f"http://aopwiki.org/graph/{version}"
+    target_graph = graph_iri(version)
     logger.info(f"Building KE-KER network from graph: {target_graph}")
 
     # Query 1: Get all KEs with title and foaf:page
@@ -472,7 +473,7 @@ def _compute_network() -> Dict:
         G = build_aop_network(version)
 
         # Detect MIE/KE/AO roles
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         roles = detect_ke_roles(target_graph)
 
         # Compute metrics and communities

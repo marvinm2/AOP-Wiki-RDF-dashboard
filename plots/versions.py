@@ -12,6 +12,7 @@ query is retried on the next call.
 """
 
 import logging
+import re
 import threading
 import time
 from typing import Callable, List, Optional
@@ -19,6 +20,22 @@ from typing import Callable, List, Optional
 logger = logging.getLogger(__name__)
 
 GRAPH_PREFIX = "http://aopwiki.org/graph/"
+
+# A version is a snapshot date. Anything else must never reach a SPARQL IRI,
+# a cache key or a filename (#286).
+VERSION_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def is_version_string(value) -> bool:
+    """True if ``value`` is shaped like a version (``YYYY-MM-DD``)."""
+    return isinstance(value, str) and bool(VERSION_RE.fullmatch(value))
+
+
+def graph_iri(version: str) -> str:
+    """Named-graph IRI of ``version``; ValueError for anything not ``YYYY-MM-DD`` (#286)."""
+    if not is_version_string(version):
+        raise ValueError(f"Invalid version: {version!r}")
+    return f"{GRAPH_PREFIX}{version}"
 
 VERSIONS_QUERY = f"""
 SELECT DISTINCT ?g
