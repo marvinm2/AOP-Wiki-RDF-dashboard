@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this dashboard or its plots, please cite the underlying AOP-Wiki RDF paper and the dataset DOI."
 title: AOP-Wiki RDF Dashboard
 type: software
+version: "2.1"
+date-released: "2026-12-14"
 authors:
   - family-names: Martens
     given-names: Marvin
