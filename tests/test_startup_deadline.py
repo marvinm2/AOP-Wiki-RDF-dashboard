@@ -73,7 +73,7 @@ def test_concurrent_first_requests_build_the_network_once(monkeypatch):
         calls["build"] += 1
         assert version == "2026-10-01"  # passed in, not looked up again
         time.sleep(0.2)
-        g = network.nx.Graph()
+        g = network.nx.DiGraph()
         g.add_edge("ke1", "ke2", type="ker")
         return g
 
