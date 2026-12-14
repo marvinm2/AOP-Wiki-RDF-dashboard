@@ -113,6 +113,8 @@ methodology_notes_path = os.path.join(app.static_folder, 'data', 'methodology_no
 with open(methodology_notes_path, 'r') as f:
     methodology_notes = json.load(f)
 
+from urllib.parse import urlencode
+
 import plots
 from plots import registry
 from plots import (
@@ -137,7 +139,8 @@ from plots import (
 )
 from plots.recovery import TrendPlotRecovery, result_has_usable_html, run_tasks_with_deadline
 from plots import query_store, data_api
-from plots.shared import get_version_registry, get_version_range, PLOTLY_HTML_CONFIG
+from plots.shared import get_version_registry, get_version_range, PLOTLY_HTML_CONFIG, is_known_version
+from plots.versions import graph_iri, is_version_string
 
 from usage_analytics import record_event, get_summary, init_db
 
@@ -376,6 +379,63 @@ IMAGE_EXPORT_MIMETYPES = {'png': 'image/png', 'svg': 'image/svg+xml'}
 _latest_version = get_latest_version()
 
 
+# Query parameters that name a version (#286): ?version= (snapshot plots, all
+# routes), ?against= (version diff, also accepts "previous") and the diff page's
+# short ?a= / ?b= aliases.
+VERSION_ARGS = ('version', 'against', 'a', 'b')
+VERSION_ARG_KEYWORDS = {'against': {'previous'}}
+_DATA_ROUTE_PREFIXES = ('/api/', '/download/')
+
+
+def _invalid_version_args(known=is_known_version) -> list:
+    """Names of the version query parameters whose value fails ``known``."""
+    bad = []
+    for name in VERSION_ARGS:
+        for value in request.args.getlist(name):
+            if not value or value in VERSION_ARG_KEYWORDS.get(name, ()):
+                continue
+            if not known(value):
+                bad.append(name)
+                break
+    return bad
+
+
+def _page_version_ok(value) -> bool:
+    """Version check for HTML pages, which never put the value in a query.
+
+    Pages only hand ``?version=`` to the browser, whose data requests go through
+    the strict registry check on /api/ and /download/. So when the registry is
+    empty (endpoint unreachable, or the offline browser-test app) a page keeps a
+    well-formed version instead of losing it to a redirect; a crafted value is
+    still dropped.
+    """
+    if not get_version_registry().versions():
+        return is_version_string(value)
+    return is_known_version(value)
+
+
+@app.before_request
+def _validate_version_args():
+    """The one validation point for request-supplied versions (#286).
+
+    A version is accepted only if the memoized version registry knows it, so a
+    crafted value can never reach a SPARQL graph IRI, a cache key, a download
+    filename or the usage stats. API and download routes answer 400; pages drop
+    the bad parameter and redirect, which shows the latest version.
+    """
+    if not any(request.args.get(name) for name in VERSION_ARGS):
+        return None
+    is_data_route = request.path.startswith(_DATA_ROUTE_PREFIXES)
+    bad = _invalid_version_args(is_known_version if is_data_route else _page_version_ok)
+    if not bad:
+        return None
+    if is_data_route:
+        return jsonify({'error': f"Unknown version in ?{', ?'.join(bad)}=", 'success': False}), 400
+    kept = [(k, v) for k, v in request.args.items(multi=True) if k not in bad]
+    query = urlencode(kept)
+    return redirect(request.path + (f'?{query}' if query else ''))
+
+
 def _current_latest_graph_uri() -> str:
     """Graph URI for the methodology "Run on Endpoint" links (#169).
 
@@ -384,7 +444,7 @@ def _current_latest_graph_uri() -> str:
     ``_latest_version``, which is fixed at startup to match the startup caches.
     """
     version = get_latest_version()
-    return f"http://aopwiki.org/graph/{version}" if version != "Unknown" else ""
+    return graph_iri(version) if version != "Unknown" else ""
 
 
 if _latest_version and _latest_version != "Unknown":
@@ -1010,7 +1070,7 @@ def _v2_request(plot_id):
 
 
 def _v2_meta(spec, version, settings):
-    graph_uri = f"http://aopwiki.org/graph/{version}" if version else None
+    graph_uri = graph_iri(version) if version else None
     store = _store_manifest()
     return {
         'id': spec.id,

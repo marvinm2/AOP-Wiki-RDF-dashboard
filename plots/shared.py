@@ -1389,6 +1389,18 @@ def get_version_range() -> Optional[dict]:
     return {'count': len(versions), 'first': versions[0], 'last': versions[-1]}
 
 
+def is_known_version(version) -> bool:
+    """True only for a version the endpoint holds, per the memoized registry (#286).
+
+    This is the one check every request-supplied version goes through (see
+    ``_validate_version_args`` in app.py) before it can reach a SPARQL query, a
+    cache key or a download filename. The format check comes first so a crafted
+    value never costs a registry lookup.
+    """
+    from .versions import is_version_string
+    return is_version_string(version) and version in get_version_registry().versions()
+
+
 # --- Snapshot plot cache keys (#166) ----------------------------------------
 # Snapshot ("latest_*") plots used to cache under a bare name such as
 # 'latest_entity_counts', which every ?version= render overwrote, so a download

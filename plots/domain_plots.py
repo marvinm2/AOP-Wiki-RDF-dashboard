@@ -43,6 +43,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 import pandas as pd
 import plotly.graph_objects as go
 
+from .versions import graph_iri
 from .shared import (
     resolves_version,
     BRAND_COLORS,
@@ -190,7 +191,7 @@ def _chunks(items: Sequence[str], size: int = _URI_CHUNK) -> Iterable[Sequence[s
 def _resolve_target_graph(version: str = None) -> Optional[Tuple[str, str]]:
     """Return ``(graph_iri, version_label)`` for the given version, or None."""
     if version:
-        return f"http://aopwiki.org/graph/{version}", version
+        return graph_iri(version), version
 
     results = run_sparql_query("""
     SELECT ?graph
@@ -204,8 +205,8 @@ def _resolve_target_graph(version: str = None) -> Optional[Tuple[str, str]]:
     """)
     if not results:
         return None
-    graph_iri = results[0]["graph"]["value"]
-    return graph_iri, graph_iri.rsplit("/", 1)[-1]
+    graph = results[0]["graph"]["value"]
+    return graph, graph.rsplit("/", 1)[-1]
 
 
 def _query_domain_members(target_graph: str, term_iris: Sequence[str]) -> Dict[str, Set[str]]:

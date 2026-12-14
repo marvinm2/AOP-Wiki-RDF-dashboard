@@ -64,6 +64,7 @@ import plotly.graph_objects as go
 import logging
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from .versions import graph_iri
 from .shared import (
     resolves_version,
     BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache, run_sparql_query, safe_read_csv, create_fallback_plot,
@@ -145,7 +146,7 @@ def _build_graph_filter(version: str = None) -> tuple[str, str]:
     """
     if version:
         # For specific version: add FILTER in WHERE, no ORDER/LIMIT needed
-        where_filter = f'FILTER(?graph = <http://aopwiki.org/graph/{version}>)'
+        where_filter = f'FILTER(?graph = <{graph_iri(version)}>)'
         order_limit = ''
     else:
         # For latest version: no extra WHERE filter, use ORDER BY LIMIT after GROUP BY
@@ -368,7 +369,7 @@ def plot_latest_ke_components(version: str = None) -> str:
     # Determine target graph directly to avoid Virtuoso cross-graph timeout
     # with triple OPTIONALs on bioevent sub-predicates
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         # Get the latest graph
@@ -635,7 +636,7 @@ def plot_latest_ontology_usage(version: str = None, ontology_chart: str = "bar")
 
     # Determine target graph directly for reliable query execution
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         # Get the latest graph
@@ -722,7 +723,7 @@ def plot_latest_process_usage(version: str = None, process_chart: str = "bar") -
 
     # First, determine which graph to use
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
     else:
         # Get the latest graph - using KeyEvent for faster query
         version_query = """
@@ -810,7 +811,7 @@ def plot_latest_object_usage(version: str = None, object_chart: str = "bar") -> 
 
     # First, determine which graph to use
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
     else:
         # Get the latest graph - using KeyEvent for faster query
         version_query = """
@@ -933,9 +934,9 @@ def plot_latest_aop_completeness(version: str = None) -> str:
     # First, we need to ensure we query only the target graph
     # If version is specified, use it directly. Otherwise, query for latest graph first.
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
     else:
-        target_graph = f"http://aopwiki.org/graph/{latest_version}"
+        target_graph = graph_iri(latest_version)
 
     property_count_query = f"""
     SELECT DISTINCT ?p (COUNT(DISTINCT ?aop) AS ?n)
@@ -1024,7 +1025,7 @@ def plot_latest_ke_annotation_depth(version: str = None, depth_chart: str = "bar
 
     # First, determine which graph to use
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
     else:
         # Get the latest graph - using KeyEvent for faster query
         version_query = """
@@ -1205,7 +1206,7 @@ def plot_latest_completeness_by_status(version: str = None, entity: str = "aop")
         return create_fallback_plot(title, "No AOP data available")
 
     latest_version = version_results[0]["graph"]["value"].split("/")[-1]
-    target_graph = f"http://aopwiki.org/graph/{latest_version}"
+    target_graph = graph_iri(latest_version)
 
     # The entity and the AOP whose status it takes: the AOP itself, or the
     # AOPs linking to it.
@@ -1364,7 +1365,7 @@ def plot_latest_ke_by_bio_level(version: str = None) -> str:
 
     # Determine target graph directly for reliable query execution
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -1559,7 +1560,7 @@ def plot_latest_ontology_by_bio_level(version: str = None) -> str:
     (nci:C25664), role (process or object term) and source ontology, with the
     same namespace buckets as Ontology Usage.
     """
-    target_graph = f"http://aopwiki.org/graph/{version}"
+    target_graph = graph_iri(version)
     level_pred = "<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25664>"
     query = f"""
     SELECT ?level ?role ?ontology (COUNT(*) AS ?annotations) (MAX(?kes) AS ?level_kes)
@@ -1626,7 +1627,7 @@ def plot_latest_taxonomic_groups(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -1764,7 +1765,7 @@ def plot_latest_entity_by_oecd_status(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -1912,7 +1913,7 @@ def plot_latest_ke_reuse(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2049,7 +2050,7 @@ def plot_latest_top_ontology_terms(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2163,7 +2164,7 @@ def plot_latest_ke_reuse_distribution(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2269,7 +2270,7 @@ def plot_latest_stressor_mie_coverage(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2383,7 +2384,7 @@ def plot_latest_mie_ao_path_length(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2529,7 +2530,7 @@ def plot_latest_completeness_correlation(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2631,7 +2632,7 @@ def plot_latest_ker_directionality(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2756,7 +2757,7 @@ def plot_latest_ontology_diversity(version: str = None) -> str:
 
     # Determine target graph
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         latest_version = version
     else:
         version_query = """
@@ -2853,8 +2854,8 @@ def plot_latest_ontology_diversity(version: str = None) -> str:
 def _resolve_target_graph(version: str = None) -> tuple[str, str] | None:
     """Return ``(graph_iri, version_label)`` for the given version, or None on failure."""
     if version:
-        graph_iri = f"http://aopwiki.org/graph/{version}"
-        return graph_iri, version
+        graph = graph_iri(version)
+        return graph, version
 
     version_query = """
     SELECT ?graph
@@ -2869,8 +2870,8 @@ def _resolve_target_graph(version: str = None) -> tuple[str, str] | None:
     results = run_sparql_query(version_query)
     if not results:
         return None
-    graph_iri = results[0]["graph"]["value"]
-    return graph_iri, graph_iri.rsplit("/", 1)[-1]
+    graph = results[0]["graph"]["value"]
+    return graph, graph.rsplit("/", 1)[-1]
 
 
 def _query_aop_signal_rows(target_graph: str) -> list[dict]:
@@ -4178,7 +4179,7 @@ def plot_latest_aop_aop_overlap(version: str = None, min_jaccard: float = 0.34,
     except (TypeError, ValueError):
         min_shared_kes = 2
 
-    graph_uri = f"http://aopwiki.org/graph/{version}"
+    graph_uri = graph_iri(version)
     cache_key = f"latest_aop_aop_overlap_{version}"
 
     # Pull every (AOP, KE) membership once and score in Python. A SPARQL
@@ -4350,7 +4351,7 @@ def _used_ontology_terms(version, title):
     HTML (titled ``title``) when there is nothing to draw.
     """
     if version:
-        target_graph = f"http://aopwiki.org/graph/{version}"
+        target_graph = graph_iri(version)
         version_str = version
     else:
         version_results = run_sparql_query("""
