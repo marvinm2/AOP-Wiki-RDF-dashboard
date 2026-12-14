@@ -18,8 +18,13 @@
     .usage-note { color: #666; font-size: 0.85rem; margin-top: 1.5rem; }
 </style>
 <script>
+    // Labels are plot, page, version and format names. /api/usage lists only
+    // validated names (#278); escaping keeps a stored value from becoming markup.
+    function esc(value) {
+        return String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    }
     function row(label, count) {
-        return `<tr><td>${label ?? '—'}</td><td class="count">${count}</td></tr>`;
+        return `<tr><td>${esc(label ?? '—')}</td><td class="count">${esc(count)}</td></tr>`;
     }
     function fillList(id, items, key) {
         const el = document.getElementById(id);
