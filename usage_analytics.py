@@ -9,6 +9,12 @@ minimal and privacy-preserving:
 * Only: a timestamp, the UTC day, the event kind, and the (plot, version,
   format, route) that was requested.
 
+The plot, version and format come from the request, so they are checked before
+they are stored and again before ``/api/usage`` returns them (#278): only known
+formats, ``YYYY-MM-DD`` versions and plain identifiers are kept or listed by
+name. A format or name that fails is stored as ``invalid`` and a version that
+fails is dropped; neither is ever echoed back.
+
 Events are written to a small SQLite database (rollback-journal mode, short-lived
 connections) so it tolerates the multi-worker gunicorn deployment. Not WAL: in
 production the file lives on GlusterFS, and WAL's shared-memory index (the -shm
@@ -24,9 +30,11 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import sqlite3
 import threading
 import time
+from datetime import date
 
 from config import Config
 
@@ -36,6 +44,82 @@ _init_lock = threading.Lock()
 _initialized = False
 
 VALID_EVENTS = ("page", "download")
+
+# The formats the /download routes serve, in the order a multi-format value is
+# stored, so each choice of formats is one key ("csv,png,svg", "png,svg", ...).
+KNOWN_FORMATS = ("csv", "png", "svg")
+# Stored in place of a format or name that fails the checks below.
+INVALID = "invalid"
+# The /api/usage by_format key that every unrecognised stored format is summed into.
+OTHER = "other"
+
+_MAX_FORMAT_LEN = 64
+_DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_NAME_RE = re.compile(r"[A-Za-z0-9_.-]{1,100}")
+
+
+def normalise_format(fmt: str | None) -> str | None:
+    """The canonical form of a ``format``/``formats`` query value (#278).
+
+    None or blank stays None (no format given). A comma list whose non-empty
+    tokens are all known formats, in any case or order and with repeats,
+    becomes those formats de-duplicated in KNOWN_FORMATS order
+    (``" SVG,csv"`` -> ``"csv,svg"``). Anything else is INVALID, so the raw
+    string is never stored or shown.
+    """
+    if fmt is None:
+        return None
+    if not isinstance(fmt, str) or len(fmt) > _MAX_FORMAT_LEN:
+        return INVALID
+    tokens = {t.strip().lower() for t in fmt.split(",")} - {""}
+    if not tokens:
+        return None
+    if not tokens <= set(KNOWN_FORMATS):
+        return INVALID
+    return ",".join(f for f in KNOWN_FORMATS if f in tokens)
+
+
+def normalise_version(version: str | None) -> str | None:
+    """``version`` if it is a real ``YYYY-MM-DD`` date, else None (#278)."""
+    if not isinstance(version, str) or not _DATE_RE.fullmatch(version):
+        return None
+    try:
+        date.fromisoformat(version)
+    except ValueError:
+        return None
+    return version
+
+
+def normalise_name(name: str | None) -> str | None:
+    """A plot or page name if it is a plain identifier, else INVALID (#278).
+
+    Names come from the request path. A download only answers 200 for a plot
+    with cached data, but snapshot cache keys end in the requested version,
+    which the routes do not validate, so the name is checked here as well.
+    """
+    if name is None or name == "":
+        return None
+    if isinstance(name, str) and _NAME_RE.fullmatch(name):
+        return name
+    return INVALID
+
+
+def _listable_name(name: str | None) -> bool:
+    return normalise_name(name) not in (None, INVALID)
+
+
+def _listable_version(version: str | None) -> bool:
+    return normalise_version(version) is not None
+
+
+def _is_invalid_event(event, plot, version, fmt) -> bool:
+    """True when any stored field of an event fails the checks above."""
+    return (
+        event not in VALID_EVENTS
+        or normalise_name(plot) == INVALID
+        or (bool(version) and normalise_version(version) is None)
+        or normalise_format(fmt) == INVALID
+    )
 
 
 def _connect() -> sqlite3.Connection:
@@ -79,12 +163,19 @@ def init_db() -> None:
 
 def record_event(event: str, *, plot: str | None = None, version: str | None = None,
                  fmt: str | None = None, route: str | None = None) -> None:
-    """Record a single usage event. Never raises into the caller."""
+    """Record a single usage event. Never raises into the caller.
+
+    ``plot``, ``version`` and ``fmt`` may be raw request values: they are
+    normalised first (see normalise_name, normalise_version, normalise_format).
+    """
     if not Config.ENABLE_USAGE_ANALYTICS:
         return
     if event not in VALID_EVENTS:
         return
     try:
+        plot = normalise_name(plot)
+        version = normalise_version(version)
+        fmt = normalise_format(fmt)
         init_db()
         now = time.time()
         day = time.strftime("%Y-%m-%d", time.gmtime(now))
@@ -99,7 +190,14 @@ def record_event(event: str, *, plot: str | None = None, version: str | None = N
 
 
 def get_summary(limit: int = 25) -> dict:
-    """Return aggregated usage counts for the /api/usage endpoint."""
+    """Return aggregated usage counts for the /api/usage endpoint.
+
+    Only values that pass the record_event checks are listed by name, so rows
+    stored before those checks existed are not echoed back (#278). Unknown
+    formats are summed into one ``other`` key of ``by_format``; invalid plot,
+    page and version names are left out of their lists. ``invalid_events``
+    counts the events with any such value.
+    """
     if not Config.ENABLE_USAGE_ANALYTICS:
         return {"enabled": False}
     try:
@@ -112,40 +210,50 @@ def get_summary(limit: int = 25) -> dict:
                 for r in conn.execute(
                     "SELECT event, COUNT(*) AS n FROM usage_events GROUP BY event"
                 )
+                if r["event"] in VALID_EVENTS
             }
-            by_format = {
-                (r["fmt"] or "n/a"): r["n"]
-                for r in conn.execute(
-                    "SELECT fmt, COUNT(*) AS n FROM usage_events "
-                    "WHERE event='download' GROUP BY fmt"
-                )
-            }
+            by_format: dict[str, int] = {}
+            for r in conn.execute(
+                "SELECT fmt, COUNT(*) AS n FROM usage_events "
+                "WHERE event='download' GROUP BY fmt"
+            ):
+                fmt = normalise_format(r["fmt"])
+                key = "n/a" if fmt is None else OTHER if fmt == INVALID else fmt
+                by_format[key] = by_format.get(key, 0) + r["n"]
             top_downloads = [
                 {"plot": r["plot"], "count": r["n"]}
                 for r in conn.execute(
                     "SELECT plot, COUNT(*) AS n FROM usage_events "
                     "WHERE event='download' AND plot IS NOT NULL "
-                    "GROUP BY plot ORDER BY n DESC LIMIT ?",
-                    (limit,),
+                    "GROUP BY plot ORDER BY n DESC"
                 )
-            ]
+                if _listable_name(r["plot"])
+            ][:limit]
             page_views = [
                 {"page": r["plot"], "count": r["n"]}
                 for r in conn.execute(
                     "SELECT plot, COUNT(*) AS n FROM usage_events "
                     "WHERE event='page' AND plot IS NOT NULL "
-                    "GROUP BY plot ORDER BY n DESC LIMIT ?",
-                    (limit,),
+                    "GROUP BY plot ORDER BY n DESC"
                 )
-            ]
+                if _listable_name(r["plot"])
+            ][:limit]
             by_version = [
                 {"version": r["version"], "count": r["n"]}
                 for r in conn.execute(
                     "SELECT version, COUNT(*) AS n FROM usage_events "
-                    "WHERE version IS NOT NULL GROUP BY version ORDER BY n DESC LIMIT ?",
-                    (limit,),
+                    "WHERE version IS NOT NULL GROUP BY version ORDER BY n DESC"
                 )
-            ]
+                if _listable_version(r["version"])
+            ][:limit]
+            invalid_events = sum(
+                r["n"]
+                for r in conn.execute(
+                    "SELECT event, plot, version, fmt, COUNT(*) AS n FROM usage_events "
+                    "GROUP BY event, plot, version, fmt"
+                )
+                if _is_invalid_event(r["event"], r["plot"], r["version"], r["fmt"])
+            )
             by_day = [
                 {"day": r["day"], "count": r["n"]}
                 for r in conn.execute(
@@ -162,6 +270,7 @@ def get_summary(limit: int = 25) -> dict:
             "page_views": page_views,
             "by_version": by_version,
             "by_day": by_day,
+            "invalid_events": invalid_events,
         }
     except Exception as exc:
         logger.error("usage analytics summary failed: %s", exc)
