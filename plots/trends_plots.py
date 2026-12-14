@@ -1720,7 +1720,7 @@ def plot_ke_migration_map(top_n: int = 50) -> tuple[str, pd.DataFrame]:
     """KE AOP-membership migration across snapshot history (#66).
 
     The issue asks for a Sankey of KE→AOP membership over versions. With
-    ~1.5K KEs and ~500 AOPs across 32 snapshots that visualisation is
+    ~1.5K KEs and ~500 AOPs across all snapshots that visualisation is
     unreadable; v1 ships the same underlying data as a heatmap (Y = top-N
     most-mobile KEs, X = snapshot date, fill = #AOPs the KE is in that
     quarter). The heatmap reveals exactly what the issue wants exposed:
