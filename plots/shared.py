@@ -2016,6 +2016,16 @@ def _index_at_or_before(versions: list, target: str) -> Optional[int]:
     return last
 
 
+def export_graph_uri(cache_key: str) -> Optional[str]:
+    """Named graph a snapshot cache key such as ``latest_x_2026-10-01`` was
+    computed from, or None for trend plots (#280)."""
+    from .versions import GRAPH_PREFIX
+    match = _VERSIONED_KEY_RE.search(cache_key)
+    if cache_key.startswith('latest_') and match and match.group(1) != 'latest':
+        return f"{GRAPH_PREFIX}{match.group(1)}"
+    return None
+
+
 def get_csv_with_metadata(
     plot_name: str,
     include_metadata: bool = True,
@@ -2073,10 +2083,14 @@ def get_csv_with_metadata(
                 f"# AOP-Wiki RDF Dashboard Export",
                 f"# Export Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
                 f"# Plot: {plot_name}",
-                f"# Data Source: {SPARQL_ENDPOINT}",
+                f"# Data Source: {Config.SPARQL_PUBLIC_ENDPOINT}",
                 f"# Rows: {len(df)}",
                 f"#"
             ]
+            # Snapshot exports name the dated graph they were computed from (#280).
+            graph_uri = export_graph_uri(plot_name)
+            if graph_uri:
+                metadata_lines.insert(4, f"# Graph: {graph_uri}")
             if start or end:
                 metadata_lines.insert(
                     4,
