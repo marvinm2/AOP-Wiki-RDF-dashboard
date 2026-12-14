@@ -31,6 +31,8 @@ def _cache_writers() -> tuple[set[str], set[str]]:
     prefixes |= set(re.findall(r"_key\s*=\s*f['\"](latest_[A-Za-z0-9_]+?)_\{", src))
     # domain_plots caches through _cache_plot("<stub>", version_key, df, fig)
     exact |= set(re.findall(r"_cache_plot\(\s*['\"]([A-Za-z0-9_]+)['\"]", src))
+    # the organ-coverage family caches under f"{cache_stub}_{version}"
+    prefixes |= set(re.findall(r"cache_stub\s*=\s*['\"]([A-Za-z0-9_]+)['\"]", src))
     # Entity-parameterised producers (#178) put {entity} in the key; expand it
     # with the entities the registry binds them to.
     from plots import registry
@@ -59,3 +61,12 @@ def test_scanner_sees_known_writers():
     exact, prefixes = _cache_writers()
     assert "aop_property_presence_absolute" in exact
     assert "latest_ke_by_bio_level" in prefixes
+
+
+def test_page_download_all_covers_every_plot_on_the_page():
+    # #285: the "Download all" buttons follow page membership, not hand-kept tags.
+    from plots import registry
+    cats = registry.bulk_categories()
+    assert cats["latest-all"] == [s.id for s in registry.SPECS if s.page == "snapshot"]
+    assert cats["trends-all"] == [s.id for s in registry.SPECS if s.page == "trends"]
+    assert set(cats["latest-all"]) | set(cats["trends-all"]) <= set(cats["all"])

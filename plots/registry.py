@@ -84,24 +84,24 @@ def trend(task, producer, *, note, outputs, args=None, page="trends") -> tuple[P
 SPECS: tuple[PlotSpec, ...] = (
     # --- Trend tasks (computed once at startup over every version) -----------
     *trend('main_graph', 'plot_main_graph', note='aop_entity_counts', outputs={
-        'aop_entity_counts_absolute': (0, ('trends-all', 'trends-main', 'all')),
+        'aop_entity_counts_absolute': (0, ('trends-main', 'all')),
         'aop_entity_counts_delta': (1, ('trends-main',)),
     }),
     *trend('entity_birth_death', 'plot_entity_birth_death', note='entity_birth_death', outputs={
-        'entity_birth_death': (0, ('trends-all', 'trends-main', 'all')),
+        'entity_birth_death': (0, ('trends-main', 'all')),
     }),
     *trend('entity_cumulative_removed', 'plot_entity_cumulative_removed', note='entity_cumulative_removed', outputs={
-        'entity_cumulative_removed': (0, ('trends-all', 'trends-main', 'all')),
+        'entity_cumulative_removed': (0, ('trends-main', 'all')),
     }),
     *trend('entity_lifeline', 'plot_entity_lifeline', note='entity_lifeline', outputs={
-        'entity_lifeline': (0, ('trends-all', 'trends-main', 'all')),
+        'entity_lifeline': (0, ('trends-main', 'all')),
     }),
     # The KE/KER network of every snapshot on one layout, on /network (#189).
     *trend('network_evolution', 'plot_network_evolution', note='network_evolution', page='network', outputs={
         'network_evolution': (0, ('trends-network',)),
     }),
     *trend('entity_survival', 'plot_entity_survival', note='entity_survival', outputs={
-        'entity_survival': (0, ('trends-all', 'trends-main', 'all')),
+        'entity_survival': (0, ('trends-main', 'all')),
     }),
     *trend('ke_reuse_race', 'plot_ke_reuse_race', note='ke_reuse_race', outputs={
         'ke_reuse_race': (0, ()),
@@ -132,42 +132,42 @@ SPECS: tuple[PlotSpec, ...] = (
         'ke_migration_map': (0, ()),
     }),
     *trend('avg_per_aop', 'plot_avg_per_aop', note='average_components_per_aop', outputs={
-        'average_components_per_aop_absolute': (0, ('trends-all', 'trends-network', 'all')),
+        'average_components_per_aop_absolute': (0, ('trends-network', 'all')),
         'average_components_per_aop_delta': (1, ('trends-network',)),
     }),
     *trend('network_density', 'plot_network_density', note='aop_network_density', outputs={
-        'aop_network_density': (None, ('trends-all', 'trends-network', 'all')),
+        'aop_network_density': (None, ('trends-network', 'all')),
     }),
     *trend('ke_components', 'plot_ke_components', note='ke_component_annotations', outputs={
-        'ke_component_annotations_absolute': (0, ('trends-all', 'trends-components', 'all')),
+        'ke_component_annotations_absolute': (0, ('trends-components', 'all')),
         'ke_component_annotations_delta': (1, ('trends-components',)),
     }),
     *trend('unique_ke_components', 'plot_unique_ke_components', note='unique_ke_components', outputs={
-        'unique_ke_components_absolute': (0, ('trends-all', 'trends-components', 'all')),
+        'unique_ke_components_absolute': (0, ('trends-components', 'all')),
         'unique_ke_components_delta': (1, ('trends-components',)),
     }),
     *trend('ke_components_percentage', 'plot_ke_components_percentage', note='ke_components_percentage', outputs={
-        'ke_components_percentage_absolute': (0, ('trends-all', 'trends-components', 'all')),
+        'ke_components_percentage_absolute': (0, ('trends-components', 'all')),
         'ke_components_percentage_delta': (1, ('trends-components',)),
     }),
     *trend('bio_processes', 'plot_bio_processes', note='bio_annotations', outputs={
-        'biological_process_annotations_absolute': (0, ('trends-all', 'trends-ontology', 'all')),
+        'biological_process_annotations_absolute': (0, ('trends-ontology', 'all')),
         'biological_process_annotations_delta': (1, ('trends-ontology',)),
     }),
     *trend('bio_objects', 'plot_bio_objects', note='bio_annotations', outputs={
-        'biological_object_annotations_absolute': (0, ('trends-all', 'trends-ontology', 'all')),
+        'biological_object_annotations_absolute': (0, ('trends-ontology', 'all')),
         'biological_object_annotations_delta': (1, ('trends-ontology',)),
     }),
     *trend('author_counts', 'plot_author_counts', note='aop_authors', outputs={
-        'aop_authors_absolute': (0, ('trends-all', 'trends-authors', 'all')),
+        'aop_authors_absolute': (0, ('trends-authors', 'all')),
         'aop_authors_delta': (1, ('trends-authors',)),
     }),
     *trend('aop_lifetime', 'plot_aop_lifetime', note='aop_lifetime', outputs={
-        'aops_created_over_time': (0, ('trends-all', 'trends-authors', 'all')),
-        'aop_creation_vs_modification_timeline': (1, ('trends-all', 'trends-authors', 'all')),
+        'aops_created_over_time': (0, ('trends-authors', 'all')),
+        'aop_creation_vs_modification_timeline': (1, ('trends-authors', 'all')),
     }),
     *trend('aop_property_presence', 'plot_property_presence', note='aop_property_presence', args={'entity': 'aop'}, outputs={
-        'aop_property_presence_absolute': (0, ('trends-all', 'trends-properties', 'all')),
+        'aop_property_presence_absolute': (0, ('trends-properties', 'all')),
         'aop_property_presence_percentage': (1, ('trends-properties',)),
         'aop_property_heatmap': (2, ()),
     }),
@@ -198,7 +198,7 @@ SPECS: tuple[PlotSpec, ...] = (
         'oecd_completeness_trend': (None, ()),
     }),
     *trend('kes_by_kec_count', 'plot_kes_by_kec_count', note='kes_by_kec_count', outputs={
-        'kes_by_kec_count_absolute': (0, ('trends-all', 'all')),
+        'kes_by_kec_count_absolute': (0, ('all',)),
         'kes_by_kec_count_delta': (1, ()),
     }),
     *trend('ontology_term_growth', 'plot_ontology_term_growth', note='ontology_term_growth', outputs={
@@ -212,29 +212,29 @@ SPECS: tuple[PlotSpec, ...] = (
     }),
 
     # --- Snapshot plots (rendered per version on request) ---------------------
-    snapshot('latest_entity_counts', 'plot_latest_entity_counts', precompute=True, bulk=('latest-all', 'database-state', 'all')),
-    snapshot('latest_ke_components', 'plot_latest_ke_components', precompute=True, bulk=('latest-all', 'ke-analysis', 'all')),
-    snapshot('latest_aop_connectivity', 'plot_latest_aop_connectivity', precompute=True, bulk=('latest-all', 'network-analysis', 'all')),
-    snapshot('latest_avg_per_aop', 'plot_latest_avg_per_aop', precompute=True, bulk=('latest-all', 'network-analysis', 'all')),
-    snapshot('latest_process_usage', 'plot_latest_process_usage', precompute=True, params=('process_chart',), bulk=('latest-all', 'data-quality', 'all')),
-    snapshot('latest_object_usage', 'plot_latest_object_usage', precompute=True, params=('object_chart',), bulk=('latest-all', 'data-quality', 'all')),
-    snapshot('latest_aop_completeness', 'plot_latest_aop_completeness', precompute=True, bulk=('latest-all', 'data-quality', 'all')),
+    snapshot('latest_entity_counts', 'plot_latest_entity_counts', precompute=True, bulk=('database-state', 'all')),
+    snapshot('latest_ke_components', 'plot_latest_ke_components', precompute=True, bulk=('ke-analysis', 'all')),
+    snapshot('latest_aop_connectivity', 'plot_latest_aop_connectivity', precompute=True, bulk=('network-analysis', 'all')),
+    snapshot('latest_avg_per_aop', 'plot_latest_avg_per_aop', precompute=True, bulk=('network-analysis', 'all')),
+    snapshot('latest_process_usage', 'plot_latest_process_usage', precompute=True, params=('process_chart',), bulk=('data-quality', 'all')),
+    snapshot('latest_object_usage', 'plot_latest_object_usage', precompute=True, params=('object_chart',), bulk=('data-quality', 'all')),
+    snapshot('latest_aop_completeness', 'plot_latest_aop_completeness', precompute=True, bulk=('data-quality', 'all')),
     snapshot('latest_aop_completeness_by_status', 'plot_latest_completeness_by_status', precompute=True, args={'entity': 'aop'}),
     snapshot('latest_ke_completeness_by_status', 'plot_latest_completeness_by_status', precompute=True, args={'entity': 'ke'}),
     snapshot('latest_ker_completeness_by_status', 'plot_latest_completeness_by_status', precompute=True, args={'entity': 'ker'}),
     snapshot('latest_ontology_usage', 'plot_latest_ontology_usage', precompute=True, params=('ontology_chart',)),
-    snapshot('latest_ke_annotation_depth', 'plot_latest_ke_annotation_depth', precompute=True, params=('depth_chart',), bulk=('latest-all', 'ke-analysis', 'all')),
-    snapshot('latest_ke_by_bio_level', 'plot_latest_ke_by_bio_level', bulk=('latest-all',)),
-    snapshot('latest_ontology_by_bio_level', 'plot_latest_ontology_by_bio_level', bulk=('latest-all',)),
-    snapshot('latest_taxonomic_groups', 'plot_latest_taxonomic_groups', bulk=('latest-all',)),
-    snapshot('latest_entity_by_oecd_status', 'plot_latest_entity_by_oecd_status', bulk=('latest-all',)),
-    snapshot('latest_ke_reuse', 'plot_latest_ke_reuse', bulk=('latest-all',)),
-    snapshot('latest_ke_reuse_distribution', 'plot_latest_ke_reuse_distribution', bulk=('latest-all',)),
-    snapshot('latest_mie_ao_path_length', 'plot_latest_mie_ao_path_length', bulk=('latest-all',)),
-    snapshot('latest_stressor_mie_coverage', 'plot_latest_stressor_mie_coverage', bulk=('latest-all',)),
-    snapshot('latest_ker_directionality', 'plot_latest_ker_directionality', bulk=('latest-all',)),
-    snapshot('latest_top_ontology_terms', 'plot_latest_top_ontology_terms', bulk=('latest-all',)),
-    snapshot('latest_completeness_correlation', 'plot_latest_completeness_correlation', bulk=('latest-all',)),
+    snapshot('latest_ke_annotation_depth', 'plot_latest_ke_annotation_depth', precompute=True, params=('depth_chart',), bulk=('ke-analysis', 'all')),
+    snapshot('latest_ke_by_bio_level', 'plot_latest_ke_by_bio_level'),
+    snapshot('latest_ontology_by_bio_level', 'plot_latest_ontology_by_bio_level'),
+    snapshot('latest_taxonomic_groups', 'plot_latest_taxonomic_groups'),
+    snapshot('latest_entity_by_oecd_status', 'plot_latest_entity_by_oecd_status'),
+    snapshot('latest_ke_reuse', 'plot_latest_ke_reuse'),
+    snapshot('latest_ke_reuse_distribution', 'plot_latest_ke_reuse_distribution'),
+    snapshot('latest_mie_ao_path_length', 'plot_latest_mie_ao_path_length'),
+    snapshot('latest_stressor_mie_coverage', 'plot_latest_stressor_mie_coverage'),
+    snapshot('latest_ker_directionality', 'plot_latest_ker_directionality'),
+    snapshot('latest_top_ontology_terms', 'plot_latest_top_ontology_terms'),
+    snapshot('latest_completeness_correlation', 'plot_latest_completeness_correlation'),
     snapshot('latest_ontology_diversity', 'plot_latest_ontology_diversity'),
     snapshot('latest_organ_coverage_unified', 'plot_latest_organ_coverage_unified', params=('scope', 'view')),
     snapshot('latest_organ_coverage_pie', 'plot_latest_organ_coverage_pie', note='latest_organ_coverage_unified', params=('scope', 'organ_chart')),
@@ -243,11 +243,11 @@ SPECS: tuple[PlotSpec, ...] = (
     snapshot('latest_life_stage', 'plot_latest_life_stage'),
     snapshot('latest_ke_mmo_coverage', 'plot_latest_ke_mmo_coverage', precompute=True),
     snapshot('latest_aop_aop_overlap', 'plot_latest_aop_aop_overlap', precompute=True, params=('min_jaccard', 'min_shared_kes')),
-    snapshot('latest_ontology_coverage_holes', 'plot_latest_ontology_coverage_holes', params=('branch',), bulk=('latest-all', 'data-quality')),
-    snapshot('latest_ontology_coverage_map', 'plot_latest_ontology_coverage_map', params=('branch',), bulk=('latest-all', 'data-quality')),
-    snapshot('latest_domain_coverage', 'plot_latest_domain_coverage', params=('domain',), bulk=('latest-all',)),
-    snapshot('latest_domain_completeness', 'plot_latest_domain_completeness', params=('domain',), bulk=('latest-all',)),
-    snapshot('latest_domain_status', 'plot_latest_domain_status', params=('domain',), bulk=('latest-all',)),
+    snapshot('latest_ontology_coverage_holes', 'plot_latest_ontology_coverage_holes', params=('branch',), bulk=('data-quality',)),
+    snapshot('latest_ontology_coverage_map', 'plot_latest_ontology_coverage_map', params=('branch',), bulk=('data-quality',)),
+    snapshot('latest_domain_coverage', 'plot_latest_domain_coverage', params=('domain',)),
+    snapshot('latest_domain_completeness', 'plot_latest_domain_completeness', params=('domain',)),
+    snapshot('latest_domain_status', 'plot_latest_domain_status', params=('domain',)),
     # Version Diff Explorer on /diff (#188): one comparison, three views; ?against= is version A.
     snapshot('latest_version_diff', 'plot_latest_version_diff', page='diff', params=('against',), args={'part': 'summary'}),
     snapshot('latest_version_diff_stages', 'plot_latest_version_diff', page='diff', params=('against',), args={'part': 'stages'}),
@@ -341,8 +341,23 @@ def trend_outputs() -> dict[str, tuple[str, int | None]]:
     return {s.id: (s.task, s.output) for s in trend_specs()}
 
 
+# Bulk categories that are the page's own "Download all" button: their members
+# are every plot on that page, not a hand-kept list (#285).
+PAGE_BULK_CATEGORIES: dict[str, str] = {"latest-all": "snapshot", "trends-all": "trends"}
+
+
 def bulk_categories() -> dict[str, list[str]]:
-    return {c: [s.id for s in SPECS if c in s.bulk] for c in BULK_CATEGORIES}
+    """Category -> plot ids. ``latest-all``/``trends-all`` follow page membership,
+    ``all`` is both of those plus any id tagged ``all``; the rest use ``bulk`` tags."""
+    out: dict[str, list[str]] = {}
+    for c in BULK_CATEGORIES:
+        if c in PAGE_BULK_CATEGORIES:
+            out[c] = [s.id for s in SPECS if s.page == PAGE_BULK_CATEGORIES[c]]
+        else:
+            out[c] = [s.id for s in SPECS if c in s.bulk]
+    pages = set(PAGE_BULK_CATEGORIES.values())
+    out["all"] = [s.id for s in SPECS if s.page in pages or "all" in s.bulk]
+    return out
 
 
 def tuning_params() -> tuple[str, ...]:
