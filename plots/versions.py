@@ -23,7 +23,7 @@ GRAPH_PREFIX = "http://aopwiki.org/graph/"
 
 # A version is a snapshot date. Anything else must never reach a SPARQL IRI,
 # a cache key or a filename (#286).
-VERSION_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+VERSION_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 def is_version_string(value) -> bool:

@@ -46,7 +46,8 @@ def test_graph_iri_accepts_dates():
     assert graph_iri("2026-10-01") == "http://aopwiki.org/graph/2026-10-01"
 
 
-@pytest.mark.parametrize("bad", [INJECTION, "latest", "", None, "2026-10-01\n", "visit-spam.example.com_2026-01-01"])
+@pytest.mark.parametrize("bad", [INJECTION, "latest", "", None, "2026-10-01\n", "visit-spam.example.com_2026-01-01",
+                                 "\u0662\u0660\u0662\u0666-01-01"])
 def test_graph_iri_rejects_non_dates(bad):
     assert not is_version_string(bad)
     with pytest.raises(ValueError):
