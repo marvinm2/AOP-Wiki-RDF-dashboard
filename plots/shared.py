@@ -64,6 +64,8 @@ import functools
 import threading
 import warnings
 from collections import OrderedDict
+import socket
+import urllib.error
 import requests
 from typing import List, Dict, Any, Optional, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -810,6 +812,23 @@ class SparqlUnavailable(RuntimeError):
     """
 
 
+# HTTP statuses worth retrying: the proxy or Virtuoso is briefly unavailable
+# (#282). 500 already arrives as SPARQLWrapper's EndPointInternalError.
+TRANSIENT_HTTP_CODES = frozenset({502, 503, 504})
+
+
+def is_transient_transport_error(exc: BaseException) -> bool:
+    """True when a transport-level failure may clear on retry (#282).
+
+    An ``HTTPError`` is transient only for 502/503/504; a 400 or any other
+    status means the request itself is wrong. Other ``URLError``s (connection
+    refused, DNS), ``socket.timeout`` and ``ConnectionError`` are transient.
+    """
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in TRANSIENT_HTTP_CODES
+    return isinstance(exc, (urllib.error.URLError, socket.timeout, ConnectionError))
+
+
 def run_sparql_query_with_retry(query: str, max_retries: int = MAX_RETRIES,
                                 use_post: bool = False) -> List[Dict[str, Any]]:
     """Execute SPARQL query with comprehensive retry logic and error handling.
@@ -849,7 +868,9 @@ def run_sparql_query_with_retry(query: str, max_retries: int = MAX_RETRIES,
         - Syntax errors (QueryBadFormed): No retry, immediate failure
         - Endpoint errors (EndPointNotFound): No retry, immediate failure
         - Network/timeout errors: Full retry with backoff
-        - Other exceptions: Single retry attempt
+        - HTTP 502/503/504, URLError, socket.timeout, ConnectionError: retry
+          with backoff; any other raw HTTPError (e.g. 400): no retry (#282)
+        - Other exceptions: no retry
 
     Error Classification:
         - SPARQLExceptions.QueryBadFormed: Query syntax errors (no retry)
@@ -950,6 +971,20 @@ def run_sparql_query_with_retry(query: str, max_retries: int = MAX_RETRIES,
 
             if attempt < max_retries - 1:
                 time.sleep(RETRY_DELAY * (attempt + 1))  # Exponential backoff
+
+        except (urllib.error.URLError, socket.timeout, ConnectionError) as e:
+            # SPARQLWrapper 2.0 re-raises HTTP codes it does not map (502, 503,
+            # 504, ...) as a raw urllib HTTPError, and connection failures as
+            # URLError (#282). Gateway/overload codes and transport failures are
+            # transient; any other HTTP status is a genuine error.
+            last_exception = e
+            if not is_transient_transport_error(e):
+                logger.error(f"SPARQL request failed with a non-retryable error: {str(e)}")
+                break
+            logger.warning(f"Query attempt {attempt + 1}/{max_retries} failed (transient): {str(e)}")
+
+            if attempt < max_retries - 1:
+                time.sleep(RETRY_DELAY * (attempt + 1))
 
         except Exception as e:
             logger.error(f"Unexpected error in SPARQL query: {str(e)}")
