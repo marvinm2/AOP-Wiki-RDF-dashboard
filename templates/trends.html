@@ -141,7 +141,7 @@
         </div>
         <p class="plot-description">
             Shows how many AOPs contain each property over time.
-            Properties always present (100%) are excluded for clarity.
+            Properties always present (100%) are left out.
         </p>
         {{ methodology_note(methodology_notes, 'aop_property_presence') }}
         <div class="abs">
@@ -182,7 +182,7 @@
             </div>
         </div>
         <p class="plot-description">
-            Tracks which metadata properties are present in Key Events over time. Identifies completeness patterns and annotation trends.
+            Tracks which metadata properties are present in Key Events over time.
             Each property is a line, distinguished by colour and marker shape.
         </p>
         {{ methodology_note(methodology_notes, 'ke_property_presence') }}
@@ -224,7 +224,7 @@
             </div>
         </div>
         <p class="plot-description">
-            Tracks which metadata properties are present in Key Event Relationships over time. Monitors evidence and annotation quality.
+            Tracks which metadata properties are present in Key Event Relationships over time.
             Each property is a line, distinguished by colour and marker shape.
         </p>
         {{ methodology_note(methodology_notes, 'ker_property_presence') }}
@@ -266,7 +266,7 @@
             </div>
         </div>
         <p class="plot-description">
-            Tracks which metadata properties are present in Stressors over time. Identifies documentation patterns and completeness trends.
+            Tracks which metadata properties are present in Stressors over time.
             Each property is a line, distinguished by colour and marker shape.
         </p>
         {{ methodology_note(methodology_notes, 'stressor_property_presence') }}
@@ -304,7 +304,7 @@
         </div>
         <p class="plot-description">
             Shows the average completeness percentage for AOPs, Key Events, Key Event Relationships, and Stressors over time.
-            Excludes properties that are 100% present (always filled in) to focus on optional properties that reflect data richness.
+            Properties that are 100% present (always filled in) are left out, so only optional properties count.
             Completeness is calculated as the percentage of non-ubiquitous properties each entity has filled in,
             then averaged across all entities of that type in each version.
         </p>
@@ -322,10 +322,10 @@
         <p class="plot-description">
             Distribution of <strong>composite completeness scores</strong> per AOP per snapshot. Each AOP's
             score is the flat average of its own property completeness with the completeness of every linked
-            Key Event and Key Event Relationship — so large networks are dominated by their KE/KER averages.
-            Box = Q1 / median / Q3, whiskers = 1.5×IQR, points = outliers. Two cohorts side-by-side: the
-            <em>Optional-only</em> view (left) excludes any property that hits 100% presence in any snapshot
-            — the discriminating signal of curator effort on truly optional fields; the <em>All-properties</em>
+            Key Event and Key Event Relationship, so in large networks the KE/KER averages dominate.
+            Box = Q1 / median / Q3, whiskers = 1.5×IQR, points = outliers. Two views side by side: the
+            <em>Optional-only</em> view (left) excludes any property that hits 100% presence in any snapshot,
+            so it scores only the optional fields curators may or may not fill in; the <em>All-properties</em>
             view (right) uses the full denominator and reads higher because mandatory fields are always in the
             numerator.
         </p>
@@ -410,9 +410,8 @@
         </div>
         <p class="plot-description">
             Shows the mean completeness score per OECD approval status over time.
-            Tracks how documentation quality correlates with maturity level across database versions.
-            Each line represents a different OECD status (e.g., Endorsed, Approved, Under Review, Under Development),
-            with higher completeness indicating more thoroughly documented AOPs in that category.
+            Each line is one OECD status (e.g., Endorsed, Approved, Under Review, Under Development);
+            a higher line means the AOPs with that status are more thoroughly documented.
         </p>
         {% if 'oecd_completeness_trend' in methodology_notes %}{{ methodology_note(methodology_notes, 'oecd_completeness_trend') }}{% endif %}
         <div class="lazy-plot" data-plot-name="oecd_completeness_trend">
@@ -447,10 +446,10 @@
             </div>
         </div>
         <p class="plot-description">
-            How the OECD-status mix of AOP-Wiki has evolved — fraction of AOPs in each OECD status
-            (No Status, Under Development, Under Review, WPHA/WNT Endorsed, etc.) per snapshot.
-            Answers "is AOP-Wiki maturing or accumulating drafts?" Companion to the OECD-completeness
-            plot above, which measures average completeness per status.
+            The fraction of AOPs in each OECD status
+            (No Status, Under Development, Under Review, WPHA/WNT Endorsed, etc.) per snapshot,
+            which shows whether AOP-Wiki is maturing or accumulating drafts. The OECD-completeness
+            plot above gives the average completeness per status.
         </p>
         {{ methodology_note(methodology_notes, 'oecd_status_distribution') }}
         <div class="abs">
@@ -503,9 +502,9 @@
 <section class="section-block" id="coverage-growth">
     <h2 class="section-header">Coverage Growth</h2>
     <p class="section-description">
-        How the database's reach is broadening (more stressors, more KE annotations, more organ
-        systems) and where the gaps remain. Complements the completeness view above: completeness
-        asks "are existing records well-filled-in?", coverage asks "what does the corpus span?".
+        Whether the database covers more over time (stressors, KE annotations, organ systems)
+        and where gaps remain. Completeness, above, measures how well existing records are filled in;
+        coverage measures what the records span.
     </p>
     <div class="plot-grid">
 
@@ -534,8 +533,8 @@
             </div>
         </div>
         <p class="plot-description">
-            Distinct stressors (`nci:C54571`) over time. Isolated from the AOP Entity Counts plot
-            for focused download. Pair with the AOPs-per-stressor distribution next to it to
+            Distinct stressors (`nci:C54571`) over time: the stressor line of the AOP Entity Counts plot,
+            shown alone so it can be downloaded separately. Pair with the AOPs-per-stressor distribution next to it to
             distinguish broadening (more stressors) from deepening (same stressors, more AOPs).
         </p>
         {{ methodology_note(methodology_notes, 'stressor_coverage_growth') }}
@@ -624,7 +623,7 @@
         <p class="plot-description">
             Historical trend of KE measurement-method coverage (companion to the latest-snapshot
             donut on the snapshot page). Tracks the percentage of Key Events carrying an
-            <code>obo:MMO_0000000</code> assay description over time — a key signal for
+            <code>obo:MMO_0000000</code> assay description over time, one indicator of
             NAM-readiness.
         </p>
         {{ methodology_note(methodology_notes, 'ke_mmo_coverage') }}
@@ -658,10 +657,10 @@
         <p class="plot-description">
             Heatmap of the top 50 most-mobile Key Events across all quarterly snapshots.
             X-axis is the snapshot date; Y-axis is the KE; cell colour encodes how many AOPs
-            that KE was in at that quarter. Empty cells mean the KE was absent. Reveals KEs
-            that were first introduced, removed, merged, or jumped between AOPs — the
-            single most uniquely multi-endpoint-enabled view (no other AOP-Wiki tool has
-            the versioned graph history to produce it).
+            that KE was in at that quarter. Empty cells mean the KE was absent. Shows KEs
+            that were first introduced, removed, merged, or moved between AOPs. The view needs
+            the versioned graph history of the multi-version endpoint; no other AOP-Wiki tool
+            has that history.
         </p>
         {{ methodology_note(methodology_notes, 'ke_migration_map') }}
         <div class="lazy-plot" data-plot-name="ke_migration_map">
@@ -696,7 +695,7 @@
         </div>
         <p class="plot-description">
             Number of AOPs classified into each of 13 organ-system buckets at every quarterly snapshot.
-            Toggle to switch to a percentage view — each line as a share of the total AOPs in that snapshot.
+            Toggle to switch to a percentage view: each line as a share of the total AOPs in that snapshot.
             Combines Signals A (curated <code>aopo:OrganContext</code> / <code>aopo:CellTypeContext</code>),
             A&prime; (<code>aopo:hasObject</code> UBERON/CL) and B (GO biological-process bridge).
             Signal C (keywords) is excluded from the trend view.
@@ -814,7 +813,7 @@
             </div>
         </div>
         <p class="plot-description">
-            Mean per-AOP graph density over time — for each AOP, the ratio of its
+            Mean per-AOP graph density over time: for each AOP, the ratio of its
             Key Event Relationships to the maximum possible between its Key Events,
             averaged across AOPs (those with fewer than 2 Key Events are excluded).
         </p>
@@ -1206,7 +1205,7 @@
         </div>
         <p class="plot-description">
             Tracks how many Key Events contain a specific number of Key Event Components (KECs)
-            over time, showing annotation completeness.
+            over time.
         </p>
         {{ methodology_note(methodology_notes, 'kes_by_kec_count') }}
         <div class="abs">
@@ -1247,7 +1246,7 @@
         </div>
         <p class="plot-description">
             Tracks the number of unique ontology terms (GO, CHEBI, UBERON, etc.) used in
-            Key Event annotations across versions. Growth indicates expanding annotation vocabulary.
+            Key Event annotations across versions.
         </p>
         {{ methodology_note(methodology_notes, 'ontology_term_growth') }}
         <div class="abs">
@@ -1285,7 +1284,7 @@
             </div>
         </div>
         <p class="plot-description">
-            Gross additions vs removals between adjacent snapshots — one panel per entity type.
+            Gross additions vs removals between adjacent snapshots, one panel per entity type.
             Additions sit above the zero line, removals below. A net delta of zero can still hide
             churn (e.g. five new KEs added while five existing KEs were merged or deprecated); this
             view exposes both flows. The CSV includes the URIs of every entity that was added or
@@ -1372,9 +1371,9 @@
             </div>
         </div>
         <p class="plot-description">
-            Running graveyard view — for each snapshot, the count of entities that appeared in any
-            earlier snapshot but are absent now. Companion to the birth/death curve above:
-            that view shows per-quarter <em>flow</em>, this one shows accumulated <em>stock</em>.
+            For each snapshot, the count of entities that appeared in any
+            earlier snapshot but are absent now. The birth/death curve above
+            shows per-quarter <em>flow</em>; this one shows accumulated <em>stock</em>.
             Re-additions decrement the line. The CSV lists every absent URI per snapshot so curators
             can audit deprecations.
         </p>

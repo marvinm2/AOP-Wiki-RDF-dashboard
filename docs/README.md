@@ -1,16 +1,16 @@
 # AOP-Wiki RDF Dashboard Documentation
 
-This directory contains comprehensive Sphinx documentation for the AOP-Wiki RDF Dashboard project.
+This directory contains the Sphinx documentation for the AOP-Wiki RDF Dashboard project.
 
-## Documentation Features
+## Contents
 
-- **Google/Sphinx format docstrings** throughout all Python modules
-- **Professional Sphinx configuration** with VHP4Safety branding
-- **Complete API reference** for all functions and classes
-- **Quick start guide** and configuration documentation
-- **Responsive design** with custom CSS styling
+- Google/Sphinx format docstrings in all Python modules
+- Sphinx configuration with VHP4Safety branding
+- API reference for all functions and classes
+- Quick start guide and configuration documentation
+- Responsive layout with custom CSS styling
 
-## Building the Documentation
+## Building the documentation
 
 ### Prerequisites
 
@@ -20,7 +20,7 @@ Install Sphinx and required extensions:
 pip install sphinx sphinx-rtd-theme
 ```
 
-### Build HTML Documentation
+### Build HTML documentation
 
 ```bash
 # From the docs/ directory
@@ -33,20 +33,20 @@ cd docs && make html
 
 The built documentation will be available in `docs/build/html/index.html`.
 
-### Build PDF Documentation (Optional)
+### Build PDF documentation (optional)
 
 ```bash
 # Requires LaTeX installation
 make latexpdf
 ```
 
-### Clean Build Files
+### Clean build files
 
 ```bash
 make clean
 ```
 
-## Documentation Structure
+## Documentation structure
 
 ```
 docs/
@@ -64,17 +64,17 @@ docs/
 └── README.md                # This file
 ```
 
-## Viewing the Documentation
+## Viewing the documentation
 
-After building, open `docs/build/html/index.html` in your web browser to view the complete documentation with:
+After building, open `docs/build/html/index.html` in a web browser. It has:
 
-- Interactive navigation sidebar
-- Professional VHP4Safety branding
-- Comprehensive API reference with Google-style docstrings
-- Code examples and usage guidelines
-- Configuration and deployment guides
+- a navigation sidebar
+- VHP4Safety branding
+- the API reference, generated from the Google-style docstrings
+- code examples and usage guidelines
+- configuration and deployment guides
 
-## Documentation Standards
+## Documentation standards
 
 All Python modules follow Google-style docstrings compatible with Sphinx autodoc:
 
@@ -102,15 +102,15 @@ def example_function(param1: str, param2: int = 10) -> bool:
     """
 ```
 
-## Contributing to Documentation
+## Contributing to the documentation
 
 When adding new functions or modifying existing ones:
 
-1. **Add comprehensive docstrings** following the Google style format
-2. **Include examples** where appropriate
-3. **Document all parameters and return values**
-4. **Explain error conditions** and exceptions
-5. **Rebuild documentation** to verify formatting
+1. Add docstrings in the Google style format
+2. Include examples where appropriate
+3. Document all parameters and return values
+4. Explain error conditions and exceptions
+5. Rebuild the documentation to check the formatting
 
 ## Customization
 

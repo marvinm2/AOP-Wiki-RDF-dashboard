@@ -63,8 +63,8 @@
 <details class="tab-intro-collapsible">
     <summary>About this page</summary>
     <p>
-        Key metrics and visualizations from the selected version of the AOP-Wiki database.
-        Use the version selector above to compare different database snapshots over time.
+        Metrics and charts for the selected version of the AOP-Wiki database.
+        Use the version selector above to compare snapshots.
     </p>
     <ul>
         <li><b>Current State:</b> entity counts and database composition</li>
@@ -119,7 +119,7 @@
                 </div>
             </div>
             <p class="plot-description">
-                Analysis of AOP connectivity based on shared Key Events. Connected AOPs share at least one Key Event with other AOPs, while isolated AOPs have unique Key Events.
+                AOP connectivity through shared Key Events. Connected AOPs share at least one Key Event with another AOP; isolated AOPs share none.
             </p>
             {{ methodology_note(methodology_notes, 'latest_aop_connectivity') }}
             <div class="lazy-plot" data-plot-name="latest_aop_connectivity">
@@ -223,7 +223,7 @@
                 </div>
             </div>
             <p class="plot-description">
-                Key Events classified by their position in the directed KER network — initiators, terminals,
+                Key Events classified by their position in the directed KER network: initiators, terminals,
                 linear links, convergent/divergent branch points, two-way hubs, and KEs in no KER (isolated).
             </p>
             {{ methodology_note(methodology_notes, 'latest_ker_directionality') }}
@@ -276,7 +276,7 @@
                 </div>
             </div>
             <p class="plot-description">
-                Distribution of annotation depth for Key Events, showing how thoroughly they are documented.
+                Distribution of Key Event annotation depth, i.e. how thoroughly each KE is documented.
             </p>
             {{ methodology_note(methodology_notes, 'latest_ke_annotation_depth') }}
             <div class="lazy-plot" data-plot-name="latest_ke_annotation_depth">
@@ -556,7 +556,7 @@
     <h2 class="section-header">Domain Lens</h2>
     <p class="section-intro">
         How strong is AOP-Wiki in one biological field? A domain here is a handful of ontology
-        root terms &mdash; anatomy, physiological process, development, abnormal phenotype &mdash;
+        root terms (anatomy, physiological process, development, abnormal phenotype),
         expanded to their descendants and intersected with the terms Key Events actually carry.
         No keyword list and no per-AOP curation: changing the roots changes the domain. All three
         charts below follow the selector.
@@ -585,7 +585,7 @@
             <p class="plot-description">
                 AOPs with at least one Key Event annotated with a term from each domain&rsquo;s ontology
                 closure, so a field can be read against its neighbours rather than against an absolute
-                number nobody can calibrate. Domains overlap &mdash; an AOP annotated in two of them counts
+                number nobody can calibrate. Domains overlap: an AOP annotated in two of them counts
                 in both. An AOP that describes a domain only in free text is not counted, which is the same
                 blind spot the coverage-holes chart reports from the other side.
             </p>
@@ -635,7 +635,7 @@
             <p class="plot-description">
                 How far the domain&rsquo;s AOPs have travelled through the OECD workflow, as a share of each
                 cohort so the two sizes stay comparable. No status means the AOP never entered the OECD
-                process &mdash; it is displayed, never scored.
+                process; it is displayed but never scored.
             </p>
             {{ methodology_note(methodology_notes, 'latest_domain_status') }}
             <div class="lazy-plot" data-plot-name="latest_domain_status">
@@ -683,7 +683,7 @@
                 </div>
             </div>
             <p class="plot-description">
-                Top 30 Key Events that appear in the most AOPs, revealing shared biology across pathways.
+                The 30 Key Events that appear in the most AOPs, i.e. the biology most shared between pathways.
                 <strong>Click on a bar to open the Key Event in AOP-Wiki.</strong>
             </p>
             {{ methodology_note(methodology_notes, 'latest_ke_reuse') }}
@@ -713,7 +713,7 @@
             </div>
             <p class="plot-description">
                 Share of Key Events that carry an <code>obo:MMO_0000000</code> (measurement method)
-                description — the single biggest completeness signal for NAM-ready AOPs.
+                description, the largest single completeness signal for NAM-ready AOPs.
                 Currently only ~37% of KEs have one.
             </p>
             {{ methodology_note(methodology_notes, 'latest_ke_mmo_coverage') }}
@@ -772,7 +772,7 @@
                 many ontology terms sit beneath it. Cardiac valve is one such hole, which is how
                 &ldquo;no coherent valvulopathy AOP exists&rdquo; falls out of a query rather than an expert
                 reading 80 pathways. Read a bar as <em>AOP-Wiki carries no machine-readable statement about
-                this part of the ontology</em> &mdash; not as absent biology, since a pathway can describe an
+                this part of the ontology</em>, not as absent biology, since a pathway can describe an
                 organ in free text and annotate nothing.
             </p>
             {{ methodology_note(methodology_notes, 'latest_ontology_coverage_holes') }}
@@ -905,7 +905,7 @@
                 </div>
             </div>
             <p class="plot-description">
-                Analysis of AOP data completeness showing the distribution of essential vs optional fields.
+                Completeness of AOP data: the distribution of essential vs optional fields.
             </p>
             {{ methodology_note(methodology_notes, 'latest_aop_completeness') }}
             <div class="lazy-plot" data-plot-name="latest_aop_completeness">

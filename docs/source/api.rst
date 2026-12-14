@@ -1,12 +1,12 @@
-API Documentation
+API documentation
 =================
 
-This section provides detailed API documentation for the AOP-Wiki RDF Dashboard's web endpoints and internal functions.
+This section documents the AOP-Wiki RDF Dashboard's web endpoints and internal functions.
 
-Web API Endpoints
+Web API endpoints
 -----------------
 
-Dashboard Routes
+Dashboard routes
 ~~~~~~~~~~~~~~~
 
 **GET /** 
@@ -16,7 +16,7 @@ Dashboard Routes
    * **Content-Type**: text/html
    * **Features**: Tabbed interface, responsive design, CSV download links
 
-Health and Monitoring
+Health and monitoring
 ~~~~~~~~~~~~~~~~~~~~
 
 **GET /health**
@@ -47,7 +47,7 @@ Health and Monitoring
    * **Content-Type**: text/html
    * **Features**: Real-time metrics, system status, debugging info
 
-CSV Download Endpoints
+CSV download endpoints
 ~~~~~~~~~~~~~~~~~~~~~
 
 All visualization data can be downloaded as CSV files through dedicated endpoints:
@@ -76,17 +76,17 @@ All visualization data can be downloaded as CSV files through dedicated endpoint
      * 404: Data not available (plot generation failed)
      * 500: Server error during CSV generation
 
-Internal API Functions
+Internal API functions
 ----------------------
 
-Configuration Management
+Configuration management
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autofunction:: config.Config.get_config_dict
 
 .. autofunction:: config.Config.validate_config
 
-SPARQL Query Functions
+SPARQL query functions
 ~~~~~~~~~~~~~~~~~~~~~
 
 .. autofunction:: plots.check_sparql_endpoint_health
@@ -97,7 +97,7 @@ SPARQL Query Functions
 
 .. autofunction:: plots.extract_counts
 
-Data Processing Utilities
+Data processing utilities
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autofunction:: plots.safe_read_csv
@@ -106,7 +106,7 @@ Data Processing Utilities
 
 .. autofunction:: plots.safe_plot_execution
 
-Historical Visualization Functions
+Historical visualization functions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autofunction:: plots.plot_main_graph
@@ -121,7 +121,7 @@ Historical Visualization Functions
 
 .. autofunction:: plots.plot_aop_lifetime
 
-Latest Data Visualization Functions
+Latest data visualization functions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autofunction:: plots.plot_latest_entity_counts
@@ -134,7 +134,7 @@ Latest Data Visualization Functions
 
 .. autofunction:: plots.plot_latest_aop_completeness
 
-Application Functions
+Application functions
 ~~~~~~~~~~~~~~~~~~~~
 
 .. autofunction:: app.compute_plots_parallel
@@ -145,7 +145,7 @@ Application Functions
 
 .. autofunction:: app.index
 
-Global Variables
+Global variables
 ---------------
 
 **plots._plot_data_cache**
@@ -165,10 +165,10 @@ Global Variables
      * palette: List of colors for multi-series plots
      * type_colors: Colors mapped to property types
 
-Error Handling
+Error handling
 --------------
 
-The API uses consistent error handling patterns:
+The API handles errors as follows:
 
 **HTTP Status Codes**:
    * 200: Success
@@ -186,7 +186,7 @@ The API uses consistent error handling patterns:
    * Missing visualizations show error messages with context
    * Health checks provide detailed failure information
 
-Performance Characteristics
+Performance characteristics
 --------------------------
 
 **Startup Performance**:

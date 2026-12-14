@@ -1,37 +1,33 @@
 # AOP-Wiki Dashboard User Guide
 
-Welcome to the AOP-Wiki RDF Dashboard! This guide will help you navigate and make the most of the dashboard's features for analyzing Adverse Outcome Pathways (AOPs) data.
+This guide explains how to use the AOP-Wiki RDF Dashboard to analyze Adverse Outcome Pathways (AOPs) data.
 
-## Getting Started
+## Getting started
 
-### Accessing the Dashboard
+### Accessing the dashboard
 1. Open your web browser
 2. Navigate to the dashboard URL (typically `http://localhost:5000`)
 3. The dashboard loads automatically with the latest data
 
-### System Requirements
-- **Modern Web Browser**: Chrome, Firefox, Safari, or Edge (latest versions)
-- **Internet Connection**: Required for interactive chart features
-- **Screen Resolution**: Optimized for desktop (1280px+) but works on mobile
+### System requirements
+- A current version of Chrome, Firefox, Safari, or Edge
+- An internet connection, which the interactive charts need
+- A desktop screen of 1280px or wider works best; the dashboard also works on mobile
 
 ---
 
-## Dashboard Navigation
+## Dashboard navigation
 
-### Main Tabs
-The dashboard features two main sections accessible via the navigation tabs:
+### Main tabs
+The dashboard has two main sections, reached through the navigation tabs:
 
-#### **Latest Data Tab**
-- **Purpose**: View current state of the AOP-Wiki database
-- **Content**: Real-time snapshots and quality metrics
-- **Best For**: Understanding current data landscape, quality assessment
+#### Latest Data tab
+Shows the current state of the AOP-Wiki database, with real-time snapshots and quality metrics. Use it to see what the database holds now and to assess data quality.
 
-#### **Historical Trends Tab**  
-- **Purpose**: Analyze how the database has evolved over time
-- **Content**: Time-series plots showing changes across versions
-- **Best For**: Trend analysis, impact assessment, growth tracking
+#### Historical Trends tab
+Shows how the database has changed over time, with time-series plots across versions. Use it for trend analysis, impact assessment, and tracking growth.
 
-### Quick Navigation Buttons
+### Quick navigation buttons
 Within each tab, use the section navigation buttons to jump to specific areas:
 - **Database State** → Current entity counts and summaries
 - **Network Analysis** → Connectivity and relationship analysis  
@@ -40,189 +36,178 @@ Within each tab, use the section navigation buttons to jump to specific areas:
 
 ---
 
-## Understanding the Visualizations
+## Understanding the visualizations
 
-### **Latest Data Visualizations**
+### Latest Data visualizations
 
-#### **Entity Counts**
-- **Shows**: Total AOPs, Key Events (KEs), Key Event Relationships (KERs), Stressors, and Authors
-- **Use Case**: Get a quick overview of database size and scope
-- **Interpretation**: Higher counts indicate more comprehensive coverage
+#### Entity counts
+- Shows: Total AOPs, Key Events (KEs), Key Event Relationships (KERs), Stressors, and Authors
+- Use case: Get a quick overview of database size and scope
+- Interpretation: Higher counts indicate wider coverage
 
-#### **AOP Connectivity**  
-- **Shows**: Connected vs. Isolated AOPs based on shared Key Events
-- **Use Case**: Understand network structure and pathway relationships
-- **Interpretation**: Higher connectivity suggests more integrated knowledge
+#### AOP connectivity
+- Shows: Connected vs. Isolated AOPs based on shared Key Events
+- Use case: Understand network structure and pathway relationships
+- Interpretation: Higher connectivity suggests more integrated knowledge
 
-#### **KE Component Distribution**
-- **Shows**: Breakdown of Process, Object, and Action annotations
-- **Use Case**: Assess annotation completeness and patterns
-- **Interpretation**: Balanced distribution indicates comprehensive annotation
+#### KE component distribution
+- Shows: Breakdown of Process, Object, and Action annotations
+- Use case: Assess annotation completeness and patterns
+- Interpretation: A balanced distribution indicates more complete annotation
 
-#### **AOP Completeness**
-- **Shows**: Distribution of essential vs. optional property completeness
-- **Use Case**: Quality assessment of AOP documentation
-- **Interpretation**: Higher completeness indicates better data quality
+#### AOP completeness
+- Shows: Distribution of essential vs. optional property completeness
+- Use case: Quality assessment of AOP documentation
+- Interpretation: Higher completeness indicates better data quality
 
-#### **Biological Usage Patterns**
-- **Shows**: Distribution of ontology sources (GO, CHEBI, PR, etc.)
-- **Use Case**: Understand which biological domains are most represented
-- **Interpretation**: Diversity indicates broad biological coverage
+#### Biological usage patterns
+- Shows: Distribution of ontology sources (GO, CHEBI, PR, etc.)
+- Use case: Understand which biological domains are most represented
+- Interpretation: Diversity indicates broad biological coverage
 
-### **Historical Trends Visualizations**
+### Historical Trends visualizations
 
-#### **Entity Count Trends**
-- **Shows**: Growth of AOPs, KEs, KERs, and Stressors over time
-- **Use Case**: Track database growth and development patterns
-- **Toggle Options**: Absolute counts vs. delta (changes between versions)
+#### Entity count trends
+- Shows: Growth of AOPs, KEs, KERs, and Stressors over time
+- Use case: Track database growth and development patterns
+- Toggle options: Absolute counts vs. delta (changes between versions)
 
-#### **Author Contributions**
-- **Shows**: Number of unique authors contributing to AOPs over time
-- **Use Case**: Understand community growth and engagement
-- **Interpretation**: Increasing authors indicates growing community involvement
+#### Author contributions
+- Shows: Number of unique authors contributing to AOPs over time
+- Use case: Understand community growth and engagement
+- Interpretation: Increasing authors indicates growing community involvement
 
-#### **AOP Lifecycle Analysis**
-- **Shows**: When AOPs were created vs. when they were last modified
-- **Use Case**: Understand content development and maintenance patterns
-- **Interpretation**: Active modification suggests ongoing curation
-
----
-
-## Data Export Features
-
-### CSV Download Functionality
-Every visualization includes a **"Download CSV"** button that exports the underlying data.
-
-#### **How to Download Data**
-1. **Locate the Download Button**: Look for "Download CSV" in the top-right corner of each plot
-2. **Click to Download**: Browser will download the CSV file automatically
-3. **File Naming**: Files are automatically named (e.g., `latest_entity_counts.csv`)
-
-#### **What's Included in Downloads**
-- **Raw Data**: All data points used to create the visualization
-- **Version Information**: Database version/date for context
-- **Metadata**: Additional context like totals, calculations, and reference values
-- **Clean Format**: Ready for analysis in Excel, R, Python, or other tools
-
-#### **Special Download Options**
-- **Historical Trends**: Choose between "CSV (Abs)" for absolute values or "CSV (Δ)" for delta changes
-- **Rich Context**: All exports include relevant metadata for proper interpretation
-
-### **Use Cases for Data Export**
-- **Further Analysis**: Import into statistical software or spreadsheets
-- **Reporting**: Create custom reports with specific data subsets
-- **Integration**: Use data in other applications or workflows
-- **Archival**: Keep snapshots of data for historical reference
+#### AOP lifecycle analysis
+- Shows: When AOPs were created vs. when they were last modified
+- Use case: Understand content development and maintenance patterns
+- Interpretation: Active modification suggests ongoing curation
 
 ---
 
-## Interactive Features
+## Data export
 
-### **Plot Interactions**
-- **Hover Details**: Move your mouse over data points to see detailed values
-- **Zoom**: Use mouse wheel or plot controls to zoom in/out
-- **Pan**: Click and drag to move around zoomed plots
-- **Reset**: Double-click to reset zoom level
+### CSV downloads
+Every visualization has a "Download CSV" button that exports the data behind it.
 
-### **View Toggles**
-- **Delta Mode**: Historical trends offer absolute vs. delta (change) views
-- **Responsive Layout**: Plots automatically adjust to your screen size
-- **Mobile Friendly**: Touch-friendly controls on mobile devices
+#### How to download data
+1. Find "Download CSV" in the top-right corner of the plot.
+2. Click it; the browser downloads the CSV file.
+3. Files are named automatically (e.g., `latest_entity_counts.csv`).
+
+#### What a download contains
+- All data points used to create the visualization
+- The database version (date)
+- Metadata such as totals, calculations, and reference values
+
+The files can be opened in Excel, R, Python, or other tools.
+
+#### Trend downloads
+Historical trend plots offer "CSV (Abs)" for absolute values and "CSV (Δ)" for the changes between versions. All exports include the metadata needed to interpret them.
+
+### Uses for exported data
+The CSV files can be imported into statistical software or spreadsheets, used for custom reports on subsets of the data, used in other applications or workflows, or kept as snapshots for later reference.
 
 ---
 
-## Mobile Usage
+## Interactive features
 
-### **Mobile Optimization**
-- **Responsive Design**: All visualizations adapt to mobile screens
-- **Touch Controls**: Tap and pinch to interact with plots  
-- **Simplified Navigation**: Streamlined mobile navigation experience
-- **Download Support**: CSV downloads work on mobile browsers
+### Plot interactions
+- Hover over a data point to see its values.
+- Zoom with the mouse wheel or the plot controls.
+- Click and drag to pan a zoomed plot.
+- Double-click to reset the zoom.
 
-### **Best Practices for Mobile**
-- **Portrait Orientation**: Generally provides better plot visibility
-- **WiFi Connection**: Recommended for faster loading of interactive elements
-- **Modern Browser**: Use latest version of mobile browser for best experience
+### View toggles
+- Historical trends can show absolute values or deltas (changes).
+- Plots adjust to your screen size.
+- Controls work with touch on mobile devices.
+
+---
+
+## Mobile use
+
+### On mobile
+- All visualizations adapt to mobile screens.
+- Tap and pinch to interact with plots.
+- Navigation is simplified on mobile.
+- CSV downloads work in mobile browsers.
+
+### Tips for mobile
+- Portrait orientation usually shows plots better.
+- WiFi is recommended for faster loading of the interactive elements.
+- Use the latest version of your mobile browser.
 
 ---
 
 ## Troubleshooting
 
-### **Common Issues and Solutions**
+### Common issues and solutions
 
-#### **Plots Not Loading**
-- **Check Internet Connection**: Interactive features require connectivity
-- **Refresh Page**: Browser refresh often resolves loading issues
-- **Clear Cache**: Browser cache issues can affect plot rendering
+#### Plots not loading
+- Check your internet connection; the interactive features need it.
+- Refresh the page; this often fixes loading problems.
+- Clear the browser cache, which can affect plot rendering.
 
-#### **Slow Performance**  
-- **Close Other Tabs**: Free up browser resources
-- **Check Network**: Slow connection affects interactive plot features
-- **Wait for Loading**: Initial load includes all data processing
+#### Slow performance
+- Close other tabs to free browser resources.
+- Check your network; a slow connection slows the interactive plots.
+- Wait for the first load, which includes all data processing.
 
-#### **Download Issues**
-- **Check Downloads Folder**: Files save to default download location
-- **Enable Downloads**: Ensure browser allows automatic downloads
-- **Try Right-Click**: Right-click download button → "Save Link As"
+#### Download issues
+- Check your downloads folder; files are saved to the default download location.
+- Make sure the browser allows automatic downloads.
+- Right-click the download button and choose "Save Link As".
 
-#### **Mobile Display Issues**
-- **Rotate Screen**: Try both portrait and landscape orientations
-- **Zoom Reset**: Double-tap plots to reset zoom level
-- **Refresh**: Mobile refresh can resolve display glitches
-
----
-
-## Best Practices
-
-### **For Data Analysis**
-1. **Start with Latest Data**: Get current state overview first
-2. **Use Historical Context**: Compare with trends for better insight
-3. **Download Key Datasets**: Export data for deeper analysis
-4. **Cross-Reference**: Use multiple plots together for comprehensive understanding
-
-### **For Reporting**
-1. **Export Visualizations**: Use browser screenshot tools for images
-2. **Download Supporting Data**: Include CSV data for transparency
-3. **Note Versions**: Always include database version in reports
-4. **Provide Context**: Explain what metrics mean for your audience
-
-### **For Monitoring**
-1. **Regular Check-ins**: Visit dashboard regularly to track changes
-2. **Compare Versions**: Use historical trends to identify significant changes  
-3. **Focus on Quality**: Pay attention to completeness and annotation metrics
-4. **Track Growth**: Monitor entity counts and author contributions
+#### Mobile display issues
+- Try both portrait and landscape orientation.
+- Double-tap a plot to reset its zoom.
+- Refreshing the page can clear display glitches.
 
 ---
 
-## Getting Help
+## Best practices
 
-### **Additional Resources**
-- **System Status**: Visit `/status` page for real-time system health
-- **Technical Documentation**: See README.md for technical details
-- **Issue Reporting**: Contact development team for bugs or feature requests
+### For data analysis
+1. Start with Latest Data for an overview of the current state.
+2. Compare it with the historical trends.
+3. Export the datasets you need for further analysis.
+4. Use several plots together.
 
-### **Contact Information**
+### For reporting
+1. Use browser screenshot tools to capture visualizations as images.
+2. Include the CSV data so readers can check the numbers.
+3. Always state the database version in reports.
+4. Explain what the metrics mean for your audience.
+
+### For monitoring
+1. Visit the dashboard regularly to follow changes.
+2. Use the historical trends to spot significant changes.
+3. Watch the completeness and annotation metrics.
+4. Follow the entity counts and author contributions.
+
+---
+
+## Getting help
+
+### Other resources
+- The `/status` page shows real-time system health.
+- README.md has the technical details.
+- Contact the development team for bugs or feature requests.
+
+### Contact
 For technical support or questions about the dashboard:
-1. **Check This Guide**: Most common questions are answered here
-2. **Review Documentation**: Technical details available in README.md
-3. **Contact Team**: Reach out to VHP4Safety development team
+1. Check this guide, which answers the most common questions.
+2. Read README.md for technical details.
+3. Contact the VHP4Safety development team.
 
 ---
 
-## Updates and Changes
+## Updates
 
-### **Dashboard Evolution**
-The dashboard is continuously improved with:
-- **New Visualizations**: Additional analysis types and metrics
-- **Enhanced Features**: Improved interactivity and export options  
-- **Performance Improvements**: Faster loading and better reliability
-- **User Interface Updates**: Better navigation and user experience
+### How the dashboard changes
+New visualizations and metrics are added over time, and interactivity, export options, loading speed, reliability, and navigation are improved.
 
-### **Staying Updated**
-- **Regular Visits**: Dashboard reflects latest AOP-Wiki data automatically
-- **Feature Announcements**: Major updates communicated through appropriate channels
-- **Feedback Welcome**: User suggestions drive dashboard improvements
-
----
-
-**Happy analyzing! The AOP-Wiki Dashboard is your window into the evolving world of Adverse Outcome Pathways research.**
+### Staying up to date
+- The dashboard shows the latest AOP-Wiki data automatically.
+- Major updates are announced through the appropriate channels.
+- Suggestions from users guide changes to the dashboard.

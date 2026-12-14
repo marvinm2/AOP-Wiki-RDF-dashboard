@@ -36,8 +36,8 @@
 <section class="landing-hero">
     <h1 class="landing-title">AOP-Wiki RDF Dashboard</h1>
     <p class="landing-subtitle">
-        Explore the Adverse Outcome Pathway knowledge base through interactive
-        visualizations, network analysis, and historical trend monitoring.
+        Interactive visualizations, network analysis, and historical trends for the
+        Adverse Outcome Pathway knowledge base.
     </p>
     {% if version and version != 'Unknown' %}
     <div class="landing-stats">
@@ -71,8 +71,8 @@
             </svg>
         </div>
         <h2>Historical Trends</h2>
-        <p>Evolution and growth patterns across every quarterly release since 2018.
-           Track entity growth, author contributions, and annotation progress.</p>
+        <p>Changes across every quarterly release since 2018: entity growth, author
+           contributions, and annotation progress.</p>
         <span class="card-action">View Trends &rarr;</span>
     </a>
     <a href="/diff" class="landing-card">
@@ -109,7 +109,7 @@
         </div>
         <h2>Network Analysis</h2>
         <p>Interactive Key Event network with centrality metrics, PageRank scores,
-           and community detection. Explore structural relationships.</p>
+           and community detection.</p>
         <span class="card-action">View Network &rarr;</span>
     </a>
 </section>
@@ -122,10 +122,9 @@
             <p>The AOP-Wiki is the primary repository for Adverse Outcome Pathways (AOPs),
                which describe mechanistic links between molecular initiating events and
                adverse outcomes relevant to risk assessment. AOPs consist of Key Events (KEs)
-               connected by Key Event Relationships (KERs), forming directed networks that
-               capture biological knowledge.</p>
-            <p>This dashboard monitors the RDF (Resource Description Framework) version of
-               AOP-Wiki data, enabling SPARQL-based analytics across quarterly snapshot releases.
+               connected by Key Event Relationships (KERs) into directed networks.</p>
+            <p>This dashboard runs SPARQL queries over the RDF (Resource Description Framework)
+               version of the AOP-Wiki data, across its quarterly snapshot releases.
                The RDF data captures AOPs, Key Events, Key Event Relationships, Stressors,
                biological processes, cellular components, and ontology annotations.</p>
             <p><a href="https://aopwiki.org" target="_blank" rel="noopener">Visit AOP-Wiki</a> |

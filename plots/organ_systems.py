@@ -284,7 +284,7 @@ def serialise_for_methodology() -> Dict:
         "signal_order": list(SIGNAL_ORDER),
         "signal_descriptions": {
             "A":  "aopo:OrganContext (UBERON) and aopo:CellTypeContext (CL) "
-                  "directly on Key Events — resolved via Ubergraph "
+                  "directly on Key Events, resolved via Ubergraph "
                   "(part_of | subClassOf)* closure to curated bucket anchors.",
                   "A'": "aopo:hasObject UBERON / CL / FMA inside aopo:hasBiologicalEvent. "
                   "UBERON/CL resolve via the same anchor closure as Signal A; FMA terms "
@@ -297,7 +297,7 @@ def serialise_for_methodology() -> Dict:
                   "anatomy because abnormal phenotypes are explicitly anchored "
                   "in UBERON. Terms without a formal anatomy axiom are NOT "
                   "classified.",
-            "C":  "Regex on AOP/AO title text (EXPLORATORY — not for "
+            "C":  "Regex on AOP/AO title text (EXPLORATORY, not for "
                   "regulatory use). Patterns listed below.",
         },
         "cache_metadata": cache_metadata(),

@@ -1,13 +1,13 @@
-Configuration Guide
+Configuration guide
 ==================
 
-The AOP-Wiki RDF Dashboard uses environment variables for configuration, providing 
-flexible deployment options while maintaining sensible defaults.
+The AOP-Wiki RDF Dashboard is configured with environment variables. Each variable has
+a default.
 
-Environment Variables
+Environment variables
 ---------------------
 
-SPARQL Configuration
+SPARQL configuration
 ~~~~~~~~~~~~~~~~~~~
 
 **SPARQL_ENDPOINT**
@@ -33,7 +33,7 @@ SPARQL Configuration
    * **Range**: 1-10 seconds
    * **Example**: ``export SPARQL_RETRY_DELAY=3``
 
-Flask Web Server
+Flask web server
 ~~~~~~~~~~~~~~~
 
 **FLASK_HOST**
@@ -54,7 +54,7 @@ Flask Web Server
    * **Values**: ``true``, ``false``
    * **Example**: ``export FLASK_DEBUG=true``
 
-Performance Tuning
+Performance tuning
 ~~~~~~~~~~~~~~~~~~
 
 **PARALLEL_WORKERS**
@@ -72,7 +72,7 @@ Performance Tuning
      healthcheck ``start_period`` (420s).
    * **Example**: ``export STARTUP_BUDGET=400``
 
-Logging and Monitoring
+Logging and monitoring
 ~~~~~~~~~~~~~~~~~~~~~
 
 **LOG_LEVEL**
@@ -93,22 +93,22 @@ Logging and Monitoring
    * **Values**: ``true``, ``false``
    * **Example**: ``export ENABLE_PERFORMANCE_LOGGING=false``
 
-Configuration Validation
+Configuration validation
 ------------------------
 
-The application automatically validates all configuration settings at startup:
+At startup the application validates the configuration:
 
-* **URL Validation**: SPARQL endpoint URLs are checked for proper format
-* **Range Validation**: Numeric values are validated against acceptable ranges
-* **Type Validation**: Boolean values are properly converted from strings
-* **Consistency Checks**: Related parameters are validated for logical consistency
+* SPARQL endpoint URLs are checked for a valid format
+* Numeric values are checked against their allowed ranges
+* Boolean values are converted from strings
+* Related parameters are checked for consistency with each other
 
 If validation fails, the application logs warnings and uses default values.
 
-Deployment Examples
+Deployment examples
 ------------------
 
-Development Setup
+Development setup
 ~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
@@ -119,7 +119,7 @@ Development Setup
    export LOG_LEVEL=DEBUG
    python app.py
 
-Production Setup
+Production setup
 ~~~~~~~~~~~~~~~
 
 .. code-block:: bash
@@ -133,7 +133,7 @@ Production Setup
    export SPARQL_TIMEOUT=60
    gunicorn --bind 0.0.0.0:5000 --workers 4 app:app
 
-Docker Environment
+Docker environment
 ~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
@@ -145,7 +145,7 @@ Docker Environment
      -e LOG_LEVEL=INFO \
      aop-dashboard
 
-Configuration Best Practices
+Configuration best practices
 ----------------------------
 
 **Security**
@@ -168,7 +168,7 @@ Configuration Best Practices
    * Use ``LOG_LEVEL=INFO`` for balanced logging in production
    * Monitor health endpoints for automated monitoring systems
 
-Troubleshooting Configuration
+Troubleshooting configuration
 -----------------------------
 
 **Application won't start:**

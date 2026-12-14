@@ -25,7 +25,7 @@ For **both** `marvinm2/AOP-Wiki-RDF-dashboard` and
 3. Copy the minted **concept DOI** badge into the repo README's citation section.
 4. (Optional) add the concept DOI to `CITATION.cff` `identifiers:`.
 
-No further automation needed — every future release auto-archives.
+No further automation is needed: every future release is archived automatically.
 
 ## WS5 — per-version plot-data record (scripted)
 
@@ -37,7 +37,7 @@ it on manual dispatch.
 One-time activation:
 
 1. Create a new **empty** Zenodo upload (Type: Dataset), save the draft, and note
-   its **deposition ID** (the number in the URL). Don't publish it by hand — the
+   its **deposition ID** (the number in the URL). Don't publish it by hand; the
    first workflow run uploads the bundles and publishes it as the initial version
    (subsequent runs mint new versions via `newversion`).
 2. Create a Zenodo **personal access token** with `deposit:write` +
