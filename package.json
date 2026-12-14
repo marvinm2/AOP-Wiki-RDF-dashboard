@@ -3,7 +3,7 @@
   "private": true,
   "description": "Frontend tests for the AOP-Wiki RDF dashboard (#181). The app itself has no JS build step.",
   "scripts": {
-    "test:js": "node --test tests/js/",
+    "test:js": "node --test tests/js/*.test.js",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
