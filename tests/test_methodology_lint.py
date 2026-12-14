@@ -600,3 +600,12 @@ def test_help_shows_real_call_budget_default(capsys):
         lint_methodology.main(["--help"])
     out = " ".join(capsys.readouterr().out.split())
     assert f"(default: {lint_methodology.DEFAULT_CALL_BUDGET})" in out
+
+
+def test_gene_link_notes_disclose_bridgedb_run_dates():
+    # #285: the Gene Identifier series depends on the BridgeDb content of each conversion run.
+    notes = json.loads((pathlib.Path(__file__).resolve().parent.parent
+                        / "static" / "data" / "methodology_notes.json").read_text())
+    text = notes["ke_property_presence"]["limitations"]
+    for fact in ("BridgeDb", "edam:data_1025", "2026-07-13", "2026-10-05", "2026-06-17"):
+        assert fact in text
