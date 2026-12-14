@@ -1377,6 +1377,18 @@ def get_all_versions() -> list[dict]:
     ]
 
 
+def get_version_range() -> Optional[dict]:
+    """Count and first/last dates of the loaded versions, for page copy (#279).
+
+    Returns ``{'count': 33, 'first': '2018-04-01', 'last': '2026-10-01'}``, or
+    None when the registry holds no versions (endpoint never answered).
+    """
+    versions = sorted(get_version_registry().versions())
+    if not versions:
+        return None
+    return {'count': len(versions), 'first': versions[0], 'last': versions[-1]}
+
+
 # --- Snapshot plot cache keys (#166) ----------------------------------------
 # Snapshot ("latest_*") plots used to cache under a bare name such as
 # 'latest_entity_counts', which every ?version= render overwrote, so a download

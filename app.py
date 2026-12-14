@@ -137,7 +137,7 @@ from plots import (
 )
 from plots.recovery import TrendPlotRecovery, result_has_usable_html, run_tasks_with_deadline
 from plots import query_store, data_api
-from plots.shared import get_version_registry, PLOTLY_HTML_CONFIG
+from plots.shared import get_version_registry, get_version_range, PLOTLY_HTML_CONFIG
 
 from usage_analytics import record_event, get_summary, init_db
 
@@ -1261,7 +1261,7 @@ def landing():
         except Exception:
             logger.warning("Landing: on-demand entity_counts recompute failed", exc_info=True)
 
-    return render_template("landing.html", version=latest_version, entity_counts=entity_counts, active_page='home')
+    return render_template("landing.html", version=latest_version, entity_counts=entity_counts, data_range=get_version_range(), active_page='home')
 
 
 @app.route("/snapshot")
@@ -1361,7 +1361,7 @@ def favicon():
 @app.route("/about")
 def about():
     """Serve the About page with project info, funding, and contact links."""
-    return render_template("about.html", active_page='about', ontology_caches=_ontology_cache_dates())
+    return render_template("about.html", active_page='about', ontology_caches=_ontology_cache_dates(), data_range=get_version_range())
 
 
 @app.route("/api/network/graph")
