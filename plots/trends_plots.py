@@ -63,7 +63,7 @@ from .shared import (
     SparqlUnavailable,
     BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache,
     run_sparql_query, run_sparql_query_with_retry, extract_counts,
-    safe_read_csv, create_fallback_plot, get_properties_for_entity,
+    safe_read_csv, PROPERTY_LABELS_CSV, create_fallback_plot, get_properties_for_entity,
     get_all_versions, render_plot_html, apply_snapshot_xaxis,
     build_property_presence_figure, mask_property_prefix_zeros,
     humanize_predicate_uri,
@@ -3054,7 +3054,7 @@ def _render_property_heatmap(df: pd.DataFrame, cfg: dict) -> go.Figure:
     return fig
 
 
-def plot_property_presence(entity: str, label_file="property_labels.csv") -> tuple[str, str, str]:
+def plot_property_presence(entity: str, label_file=PROPERTY_LABELS_CSV) -> tuple[str, str, str]:
     """Property presence over time for one entity type: count and percentage lines,
     plus a property x snapshot heatmap (#187).
 
@@ -3298,7 +3298,7 @@ def plot_kes_by_kec_count() -> tuple[str, str]:
         )
 
 
-def plot_entity_completeness_trends(label_file="property_labels.csv") -> str:
+def plot_entity_completeness_trends(label_file=PROPERTY_LABELS_CSV) -> str:
     """Generate entity completeness trend visualization showing average completeness percentage over time.
 
     Calculates average completeness for AOPs, KEs, KERs, and Stressors across all versions.
@@ -3846,7 +3846,7 @@ def _render_beeswarm(df: pd.DataFrame, version: str, column: str, y_title: str) 
     return fig
 
 
-def plot_aop_completeness_boxplot(label_file="property_labels.csv") -> tuple[str, str, str]:
+def plot_aop_completeness_boxplot(label_file=PROPERTY_LABELS_CSV) -> tuple[str, str, str]:
     """Render two side-by-side composite-completeness boxplots (optional-only and
     all-properties), and the AOP-by-AOP beeswarm built from the same scores (#186).
 
@@ -4164,7 +4164,7 @@ def plot_aop_completeness_boxplot(label_file="property_labels.csv") -> tuple[str
         return fallback, fallback, fallback
 
 
-def plot_oecd_completeness_trend(label_file="property_labels.csv") -> str:
+def plot_oecd_completeness_trend(label_file=PROPERTY_LABELS_CSV) -> str:
     """Generate OECD completeness trend visualization showing mean completeness per OECD status over time.
 
     Replaces the removed plot_aop_completeness_boxplot_by_status() which hit Virtuoso limits.
@@ -4387,7 +4387,7 @@ def plot_aop_completeness_boxplot_by_status():
         {"uri": "http://purl.org/dc/terms/abstract", "label": "Abstract", "type": "Essential"},
         {"uri": "http://purl.org/dc/elements/1.1/creator", "label": "Creator", "type": "Metadata"},
     ]
-    properties_df = safe_read_csv("property_labels.csv", default_properties)
+    properties_df = safe_read_csv(PROPERTY_LABELS_CSV, default_properties)
 
     # Filter properties for each entity type
     aop_properties_df = properties_df[properties_df['applies_to'].str.contains('AOP', na=False)]

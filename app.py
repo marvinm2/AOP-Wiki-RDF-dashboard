@@ -139,6 +139,7 @@ from plots import (
 )
 from plots.recovery import TrendPlotRecovery, result_has_usable_html, run_tasks_with_deadline
 from plots import query_store, data_api
+from plots.aop_history import aop_number
 from plots.shared import get_version_registry, get_version_range, PLOTLY_HTML_CONFIG, is_known_version
 from plots.versions import graph_iri, is_version_string
 
@@ -772,6 +773,9 @@ def download_latest_generic(plot_name):
     spec = registry.BY_ID.get(registry.DOWNLOAD_ALIASES.get(name, name))
     if spec is None or not spec.params:
         return _export_response(name, version=version)
+    # A per-AOP plot has nothing to export without an AOP (#285).
+    if 'aop' in spec.params and aop_number(request.args.get('aop')) is None:
+        return "Specify the AOP with ?aop=<number>", 400
     settings = {k: request.args[k] for k in spec.params if request.args.get(k)}
     with _capture_lock(spec.id):
         try:

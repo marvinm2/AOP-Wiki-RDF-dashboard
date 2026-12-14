@@ -67,7 +67,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from .versions import graph_iri
 from .shared import (
     resolves_version,
-    BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache, run_sparql_query, safe_read_csv, create_fallback_plot,
+    BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache, run_sparql_query, safe_read_csv, PROPERTY_LABELS_CSV, create_fallback_plot,
     render_plot_html, OECD_STATUS_ORDER, PROPERTY_TYPE_ORDER, pad_axis_for_outside_labels,
     ontology_bucket, ontology_bucket_sparql,
 )
@@ -907,7 +907,7 @@ def plot_latest_aop_completeness(version: str = None) -> str:
         {"uri": "http://aopkb.org/aop_ontology#has_key_event", "label": "Has Key Event", "type": "Content"},
         {"uri": "http://aopkb.org/aop_ontology#has_adverse_outcome", "label": "Has Adverse Outcome", "type": "Content"}
     ]
-    properties_df = safe_read_csv("property_labels.csv", default_properties)
+    properties_df = safe_read_csv(PROPERTY_LABELS_CSV, default_properties)
     properties = properties_df.to_dict(orient="records")
 
     # Query total number of AOPs
@@ -1178,7 +1178,7 @@ def plot_latest_completeness_by_status(version: str = None, entity: str = "aop")
 
     where_filter, order_limit = _build_graph_filter(version)
 
-    properties_df = safe_read_csv("property_labels.csv", cfg["defaults"])
+    properties_df = safe_read_csv(PROPERTY_LABELS_CSV, cfg["defaults"])
     entity_properties_df = properties_df[properties_df['applies_to'].str.contains(cfg["applies_to"], na=False)]
     properties = entity_properties_df.to_dict(orient="records")
 

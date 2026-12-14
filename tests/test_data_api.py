@@ -97,3 +97,9 @@ def test_disclosed_queries_parse_for_every_note():
             parseQuery(item["query"])
             checked += 1
     assert checked > 50
+
+
+def test_disclosed_queries_include_additional_queries():
+    note = {"sparql": "A __GRAPH_URI__", "additional_queries": [{"label": "Extra", "query": "B __GRAPH_URI__"}]}
+    out = data_api.disclosed_queries(note, "http://g")
+    assert out == [{"caption": "", "query": "A <http://g>"}, {"caption": "Extra", "query": "B <http://g>"}]

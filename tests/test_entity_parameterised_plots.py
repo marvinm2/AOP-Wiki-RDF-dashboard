@@ -22,9 +22,9 @@ TITLE_URI = "http://purl.org/dc/elements/1.1/title"
 
 
 @pytest.fixture(autouse=True)
-def _repo_cwd(monkeypatch):
-    """property_labels.csv is read relative to the working directory."""
-    monkeypatch.chdir(ROOT)
+def _foreign_cwd(monkeypatch, tmp_path):
+    """property_labels.csv is found from any working directory (#285)."""
+    monkeypatch.chdir(tmp_path)
 
 
 def _stub(monkeypatch, module, answer):
@@ -161,3 +161,14 @@ def test_entity_plots_are_named_after_their_entity(spec):
 def test_unparameterised_producer_is_the_function_itself():
     spec = registry.BY_ID["latest_entity_counts"]
     assert plots.bind_producer(spec) is plots.plot_latest_entity_counts
+
+
+def test_property_labels_read_through_one_package_path(monkeypatch, tmp_path):
+    from plots import shared
+    assert shared.PROPERTY_LABELS_CSV == str(ROOT / "property_labels.csv")
+    monkeypatch.chdir(tmp_path)
+    assert any(shared.get_properties_for_entity("AOP").values())
+    for src in (ROOT / "plots").glob("*.py"):
+        code = [ln for ln in src.read_text().splitlines() if ">>>" not in ln]
+        assert not any("_read_csv(\"property_labels.csv\"" in ln or "_read_csv('property_labels.csv'" in ln
+                       or "label_file=\"property_labels.csv\"" in ln for ln in code), src.name
