@@ -167,8 +167,11 @@ _APP_SCRIPT = textwrap.dedent("""
     statuses = []
     for payload in json.loads(sys.argv[2]):
         r = client.get("/download/bulk", query_string={"plots": "latest_entity_counts",
-                                                       "formats": payload, "version": "<script>x</script>"})
+                                                       "formats": payload})
         statuses.append(r.status_code)
+    # A junk ?version= is refused before any route runs (#286), so it is never tracked.
+    statuses.append(client.get("/download/bulk", query_string={"plots": "latest_entity_counts", "formats": "png",
+                                                               "version": "<script>x</script>"}).status_code)
     statuses.append(client.get("/about", query_string={"version": "2026-01-01' AND 1=1"}).status_code)
     usage = client.get("/api/usage").get_data(as_text=True)
     with open(sys.argv[3], "w") as fh:  # not stdout: startup stragglers may still log there
@@ -178,6 +181,9 @@ _APP_SCRIPT = textwrap.dedent("""
 
 def test_bulk_download_payload_does_not_leak_through_the_app(tmp_path):
     """The whole path: /download/bulk answers 200 and /api/usage shows no payload.
+
+    A junk ?version= no longer reaches the tracker at all: the version check
+    (#286) answers 400 on data routes and redirects pages without it.
 
     Runs the app in a subprocess with an unreachable endpoint, as
     tests/e2e/serve.py does, so importing it does not touch the network or the
@@ -202,11 +208,11 @@ def test_bulk_download_payload_does_not_leak_through_the_app(tmp_path):
     )
     assert out.returncode == 0, out.stderr[-2000:]
     result = json.loads(result_path.read_text())
-    assert result["statuses"] == [200, 200, 200]  # the requests were served, so tracked
+    assert result["statuses"] == [200, 200, 400, 302]  # payloads served and tracked; junk versions refused
     body = result["usage"]
     for junk in (*PAYLOADS, "EXTRACTVALUE", "<script>", "AND 1=1"):
         assert junk not in body
     summary = json.loads(body)
     assert summary["by_format"] == {"other": 2}
-    assert summary["by_event"] == {"download": 2, "page": 1}
+    assert summary["by_event"] == {"download": 2}
     assert summary["by_version"] == []
