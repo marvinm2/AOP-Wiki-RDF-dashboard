@@ -1,7 +1,7 @@
-Quick Start Guide
+Quick start guide
 =================
 
-This guide will help you get the AOP-Wiki RDF Dashboard up and running quickly.
+This guide shows how to install and run the AOP-Wiki RDF Dashboard.
 
 Prerequisites
 -------------
@@ -44,14 +44,14 @@ The application uses environment variables for configuration. You can either:
 
 **Option 2: Use defaults**
 
-The application will use sensible defaults if no environment variables are set:
+Without environment variables, the application uses these defaults:
 
 * SPARQL endpoint: http://localhost:8890/sparql
 * Host: 0.0.0.0 
 * Port: 5000
 * Log level: INFO
 
-Running the Application
+Running the application
 -----------------------
 
 **Development mode:**
@@ -76,7 +76,7 @@ Running the Application
      -e SPARQL_ENDPOINT=http://your-endpoint:8890/sparql \
      aop-dashboard
 
-Accessing the Dashboard
+Accessing the dashboard
 -----------------------
 
 Once running, open your web browser and navigate to:
@@ -89,11 +89,11 @@ You should see the AOP-Wiki RDF Dashboard with two main tabs:
 1. **Latest Data**: Current snapshot of entity counts and analysis
 2. **Historical Trends**: Time-series analysis of data evolution
 
-Features Overview
+Features overview
 -----------------
 
 **Interactive Visualizations**
-   All charts are interactive with hover details, zoom, and pan capabilities
+   All charts are interactive: hover for details, zoom and pan
 
 **CSV Downloads**
    Every visualization has a download button for accessing the underlying data
@@ -125,10 +125,10 @@ Troubleshooting
 * Check browser console for JavaScript errors
 * Verify Flask Response objects are properly formatted
 
-Performance Tuning
+Performance tuning
 -------------------
 
-For optimal performance, consider these environment variables:
+These environment variables affect performance:
 
 .. code-block:: bash
 

@@ -31,7 +31,7 @@ Before deploying, ensure:
 This matters for availability, not just convenience: neither service is pinned to
 a node, so Swarm may reschedule the dashboard onto TGX2. A locally-built image
 exists on one node only, and the task would be rejected there with `No such
-image`. Building on the server would silently break failover — don't.
+image`. Building on the server would silently break failover, so don't.
 
 A clone on TGX1 is still needed, but only for `stack.yml`, `.env` and
 `scripts/reload-virtuoso.sh`:
@@ -47,7 +47,7 @@ cd ~/aopwiki-dashboard
 git pull origin main
 ```
 
-Virtuoso is **not** built here — `stack.yml` pins it to a known-good
+Virtuoso is **not** built here: `stack.yml` pins it to a known-good
 `openlink/virtuoso-opensource-7@sha256:` digest, because the May 2026 `:latest`
 regresses a `GROUP BY ?graph` query (issue #58). That is a *version* pin, not a
 node pin; leave it in place.
@@ -169,7 +169,7 @@ appear** (the version list is itself a stored query).
 
 ## Reloading RDF data
 
-After regenerating the per-version TTLs (via the AOP-Wiki-RDF Setup pipeline —
+After regenerating the per-version TTLs (via the AOP-Wiki-RDF Setup pipeline:
 `generate_all_rdf.py` + `copy_data_files.sh`), refresh the live endpoint:
 
 ```bash
@@ -200,17 +200,17 @@ local compose), loads every `AOPWikiRDF*-<date>.ttl` into
 `http://aopwiki-multirdf.vhp4safety.nl/metadata`, then prints a verification
 (version-graph count, metadata triple count, total). Loading the metadata
 graph is what keeps the version catalogue + service description live across a
-from-scratch reload — the legacy positional `load.sh` did not, which left the
+from-scratch reload; the legacy positional `load.sh` did not, which left the
 endpoint unable to advertise its versions after a reload.
 
 Before touching anything the script runs a read-only preflight and refuses to
 continue if any quarter lacks one of its four files (main, Genes, Enriched,
 Void), if either metadata file is missing, or if a graph in the store has no
-files on disk — the reload rebuilds from the data directory alone, so any of
+files on disk. The reload rebuilds from the data directory alone, so any of
 these would silently drop data. After loading it compares per-graph AOP counts
 with the pre-reload ones and exits non-zero on any difference.
 
-To add a single new quarter, don't use this script — load it incrementally
+To add a single new quarter, don't use this script; load it incrementally
 (see `DEPLOY.md` in `AOP-Wiki_multi-endpoint`, "Cluster load").
 
 For a rollback point, back up first:

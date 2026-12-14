@@ -1,19 +1,19 @@
 # AOP-Wiki RDF Dashboard
 
-A comprehensive web dashboard for monitoring and analyzing the AOP-Wiki RDF knowledge base evolution over time. Built for the VHP4Safety project to provide insights into Adverse Outcome Pathways (AOPs) data trends, quality metrics, and structural analysis.
+A web dashboard that tracks how the AOP-Wiki RDF knowledge base changes over time. It was built for the VHP4Safety project and shows trends, quality metrics and the network structure of the Adverse Outcome Pathways (AOPs) data.
 
 ## Features
 
-### **Interactive Visualizations**
+### Interactive visualizations
 - **Latest Data Overview**: Current state snapshots of the AOP-Wiki database
 - **Historical Trends**: Time-series analysis of database evolution
-- **Version Diff** (`/diff`): What changed between two versions — entities added, removed or edited, the fields that changed, OECD stage moves, and a worklist with AOP-Wiki links
-- **AOP History** (`/aop`): One AOP's Key Events in every version — a strip with each Key Event's role (MIE, KE or AO), the Key Events that joined or left the AOP, and its OECD stage
+- **Version Diff** (`/diff`): What changed between two versions: entities added, removed or edited, the fields that changed, OECD stage moves, and a worklist with AOP-Wiki links
+- **AOP History** (`/aop`): One AOP's Key Events in every version: a strip with each Key Event's role (MIE, KE or AO), the Key Events that joined or left the AOP, and its OECD stage
 - **Network Analysis**: AOP connectivity and structural relationships
 - **Network Evolution** (`/network`, Evolution tab): every snapshot's KE/KER network on one fixed layout, picked with the version scrubber; new and gone elements marked
 - **Data Quality Metrics**: Annotation completeness and ontology usage patterns
 
-### **Comprehensive Analytics**
+### Analytics
 - Entity counts (AOPs, Key Events, Key Event Relationships, Stressors)
 - Key Event component distribution and annotation depth
 - Biological process and object ontology usage patterns
@@ -21,39 +21,39 @@ A comprehensive web dashboard for monitoring and analyzing the AOP-Wiki RDF know
 - Network density and connectivity analysis
 - Author contribution tracking over time
 
-### **Data Export Capabilities**
-- **CSV Download**: Export underlying data from any plot for further analysis
-- **10+ Download Options**: Entity counts, components, usage patterns, trends, and more
-- **Multiple Formats**: Absolute values and delta (change) datasets available
-- **Rich Metadata**: All exports include version info and contextual data
+### Data export
+- CSV download of the data behind any plot
+- 10+ downloads: entity counts, components, usage patterns, trends and others
+- Absolute-value and delta (change) datasets
+- All exports include the version and contextual data
 
-### **Performance & Reliability**
-- **Parallel Processing**: Concurrent plot generation for fast loading
-- **Health Monitoring**: Real-time SPARQL endpoint status tracking
-- **Error Handling**: Graceful degradation with fallback visualizations
-- **Responsive Design**: Works seamlessly on desktop and mobile devices
+### Performance and reliability
+- Plots are generated in parallel to speed up loading
+- Real-time status of the SPARQL endpoint
+- A plot whose query fails shows a fallback visualization with the error message
+- Works on desktop and mobile devices
 
 ## Architecture
 
-### **Backend Components**
-- **Flask Web Framework**: Lightweight and fast web server
-- **SPARQL Integration**: Direct queries to AOP-Wiki RDF endpoint
-- **Plotly Visualizations**: Interactive, publication-quality charts
-- **Pandas Data Processing**: Efficient data manipulation and caching
-- **Concurrent Execution**: Multi-threaded plot generation
+### Backend components
+- Flask web server
+- SPARQL queries sent directly to the AOP-Wiki RDF endpoint
+- Plotly for interactive charts
+- pandas for data processing and caching
+- Multi-threaded plot generation
 
-### **Data Sources**
+### Data sources
 - **Primary**: AOP-Wiki SPARQL endpoint (`http://localhost:8890/sparql`)
 - **Configuration**: Property metadata from `property_labels.csv`
 - **Ontology Sources**: GO, CHEBI, PR, CL, UBERON, HP, MP, and others
 
-### **Visualization Types**
+### Visualization types
 - Time-series line plots for trends
 - Bar charts for entity counts and metrics
 - Pie charts for distributions and proportions
 - Interactive hover details and responsive layouts
 
-## Quick Start
+## Quick start
 
 ### Prerequisites
 ```bash
@@ -80,11 +80,11 @@ image. CI runs the offline suite on every PR and push; the image is only built
 when it passes.
 
 ### Configuration
-1. **SPARQL Endpoint**: Ensure AOP-Wiki RDF endpoint is accessible
-2. **Property Labels**: Update `property_labels.csv` with desired AOP properties
-3. **Environment**: Configure settings in `config.py`
+1. Make sure the AOP-Wiki RDF SPARQL endpoint is reachable.
+2. List the AOP properties you want in `property_labels.csv`.
+3. Adjust the settings in `config.py`.
 
-### Running the Dashboard
+### Running the dashboard
 ```bash
 # Start the application
 python app.py
@@ -93,7 +93,7 @@ python app.py
 open http://localhost:5000
 ```
 
-### Health Check
+### Health check
 ```bash
 # Verify system status
 curl http://localhost:5000/health
@@ -102,9 +102,9 @@ curl http://localhost:5000/health
 open http://localhost:5000/status
 ```
 
-## Methodology Query CI Lint
+## Methodology query CI lint
 
-Every plot in the dashboard exposes its underlying SPARQL query via `static/data/methodology_notes.json`. The lint in `scripts/lint_methodology.py` guards that contract against drift. It runs six checks: **LINT-01** catches SPARQL syntax / SP031-class compiler errors by wrapping each entry's query and posting it to the live endpoint; **LINT-02** flags entries whose query returns zero rows (or a single all-zero aggregate row) against the latest graph, unless the entry opts out with `may_be_empty: true`; **LINT-03** statically rejects any `latest_*` entry that lacks a latest-snapshot constraint (it must contain either `__GRAPH_URI__` or the `ORDER BY DESC(?graph) LIMIT 1` + `STRSTARTS(STR(?graph), "http://aopwiki.org/graph/")` trio); **LINT-04** fires when a plot function in `plots/*.py` issues more SPARQL calls than its methodology entry discloses (detected via AST scan only — the lint never imports `plots`; calls through other plots helpers are followed, and an overrun only visible through them is a warning while a direct one fails); **LINT-05** is an endpoint-call-budget guard that refuses to start when the JSON has more than 100 entries (`--call-budget`); **LINT-06** renders the deterministic markdown + JSON reports that the CI job posts back as a PR comment.
+Every plot in the dashboard exposes its underlying SPARQL query via `static/data/methodology_notes.json`. The lint in `scripts/lint_methodology.py` guards that contract against drift. It runs six checks: **LINT-01** catches SPARQL syntax / SP031-class compiler errors by wrapping each entry's query and posting it to the live endpoint; **LINT-02** flags entries whose query returns zero rows (or a single all-zero aggregate row) against the latest graph, unless the entry opts out with `may_be_empty: true`; **LINT-03** statically rejects any `latest_*` entry that lacks a latest-snapshot constraint (it must contain either `__GRAPH_URI__` or the `ORDER BY DESC(?graph) LIMIT 1` + `STRSTARTS(STR(?graph), "http://aopwiki.org/graph/")` trio); **LINT-04** fires when a plot function in `plots/*.py` issues more SPARQL calls than its methodology entry discloses (detected via AST scan only: the lint never imports `plots`; calls through other plots helpers are followed, and an overrun only visible through them is a warning while a direct one fails); **LINT-05** is an endpoint-call-budget guard that refuses to start when the JSON has more than 100 entries (`--call-budget`); **LINT-06** renders the deterministic markdown + JSON reports that the CI job posts back as a PR comment.
 
 ### Full local run (LINT-01 + LINT-02 + LINT-03 + LINT-04, hits live endpoint)
 
@@ -133,7 +133,7 @@ python scripts/lint_methodology.py \
 
 ### Marking an entry as legitimately empty
 
-Some queries can return zero rows in the latest snapshot for a real reason — e.g. a brand-new predicate not yet populated, or an opt-out group with no current members. Add `"may_be_empty": true` to the methodology entry to suppress LINT-02 for it:
+Some queries can return zero rows in the latest snapshot for a real reason, e.g. a brand-new predicate not yet populated, or an opt-out group with no current members. Add `"may_be_empty": true` to the methodology entry to suppress LINT-02 for it:
 
 ```json
 "latest_some_empty_thing": {
@@ -149,26 +149,26 @@ The opt-out is intentionally explicit so the next maintainer sees the marker whe
 
 Failures are tracked via GitHub issues (e.g. #35 SP031 in `latest_ontology_usage`, #36 bogus `aopo:has_biological_process` predicates, #37 completeness scanning all 33 graphs instead of the latest one). Running the lint locally before opening a PR avoids surprise CI failures and gives you a per-check fix hint directly in the markdown report.
 
-## Usage Guide
+## Usage guide
 
-### **Navigation**
+### Navigation
 - **Latest Data**: Current database snapshots and quality metrics
 - **Historical Trends**: Time-series analysis and evolution patterns
 - **Version Diff**: `/diff?version=B&against=A` (or `?a=&b=`); A defaults to the version before B
 - **AOP History**: `/aop?aop=<number>` (and `&version=` for the last version shown)
 
-### **Interactive Features**
-- **Toggle Views**: Switch between absolute values and deltas
-- **CSV Downloads**: Export data from any plot using download buttons
-- **Responsive Charts**: Hover for details, zoom, and pan capabilities
+### Interactive features
+- Switch between absolute values and deltas
+- Download the data of any plot as CSV with its download button
+- Hover for details; zoom and pan the charts
 
-### **Data Export**
+### Data export
 1. Navigate to any plot with a "Download CSV" button
 2. Click to download the underlying dataset
 3. For historical trends: choose "CSV (Abs)" or "CSV (Δ)"
 4. Files include version metadata and contextual information
 
-### **Data API (v2)**
+### Data API (v2)
 Every plot's data and figure are available as JSON, for notebooks, other tools and
 custom views:
 
@@ -193,7 +193,7 @@ df = pd.DataFrame(r["data"])[[c["name"] for c in r["meta"]["columns"]]]
 
 ## Development
 
-### **File Structure**
+### File structure
 ```
 ├── app.py                 # Main Flask application
 ├── plots/                 # Plot generation package (shared, trends, latest)
@@ -218,7 +218,7 @@ df = pd.DataFrame(r["data"])[[c["name"] for c in r["meta"]["columns"]]]
 └── requirements.txt      # pip-compile lock (Python 3.11)
 ```
 
-### **Frontend runtime and its tests**
+### Frontend runtime and its tests
 All plot loading goes through `static/js/runtime.js`. It fetches through a queue of 4, aborts requests the
 page has moved past, never draws a response for an older selection, and dispatches `plot:rendered` after
 each draw. Page state (version, trends range, plot settings) lives in the URL via `static/js/state.js`, so
@@ -283,13 +283,13 @@ npm run test:js     # node --test: state, figure, export and a11y modules
 npm run test:e2e    # Playwright: pages served by the app, data requests stubbed (no endpoint needed)
 ```
 
-### **Adding New Plots**
+### Adding new plots
 1. Create plot function in the `plots/` package with data caching
 2. Add Flask route for CSV download in `app.py`
 3. Include plot variable in template rendering
 4. Add download button to appropriate HTML template
 
-### **Customization**
+### Customization
 - **Colors**: Modify `BRAND_COLORS` in `plots/shared.py`, then run `python scripts/build_tokens.py` to refresh `static/data/tokens.json` (the copy browser code reads; a test fails while it is stale)
 - **Properties**: Update `property_labels.csv` with new AOP properties
 - **Endpoints**: Configure SPARQL endpoint in `config.py`
@@ -297,7 +297,7 @@ npm run test:e2e    # Playwright: pages served by the app, data requests stubbed
 
 ## Configuration
 
-### **Environment Variables**
+### Environment variables
 ```bash
 SPARQL_ENDPOINT=http://localhost:8890/sparql
 FLASK_HOST=0.0.0.0
@@ -310,7 +310,7 @@ STARTUP_READY_INTERVAL=5    # seconds between those readiness checks
 PLOT_RECOVERY_COOLDOWN=60   # minimum seconds between recomputes of a trend plot that failed
 ```
 
-### **Property Configuration**
+### Property configuration
 Edit `property_labels.csv` to customize AOP completeness analysis:
 ```csv
 uri,label,type
@@ -320,53 +320,53 @@ http://purl.org/dc/elements/1.1/title,Title,Essential
 
 ## Troubleshooting
 
-### **Common Issues**
+### Common issues
 - **Plots not loading**: Check SPARQL endpoint connectivity
 - **Trend plots show "data unavailable" after a redeploy**: the startup run probably hit the endpoint before it was ready. Each failed plot is recomputed on its next request (at most once per `PLOT_RECOVERY_COOLDOWN`). `python scripts/check_live_trends.py [BASE_URL]` checks every trend plot on a deployed instance.
 - **Slow performance**: Adjust `PARALLEL_WORKERS` and `PLOT_TIMEOUT`
 - **CSV downloads failing**: Verify data caching is working correctly
 - **Memory issues**: Reduce concurrent workers or increase system resources
 
-### **Logging**
+### Logging
 Monitor application logs for detailed error information:
 ```bash
 tail -f app_new.log
 ```
 
-### **Health Monitoring**
+### Health monitoring
 Use the built-in monitoring endpoints:
 - `/health` - System health check
 - `/status` - Real-time monitoring dashboard
 
-## Requesting a New Plot
+## Requesting a new plot
 
-You don't need to write any code to ask for a new visualization. Pick whichever route suits you — both create an issue from the same **New Plot Proposal** template:
+You don't need to write any code to ask for a new visualization. Both routes below create an issue from the same **New Plot Proposal** template:
 
 - **From the web (one click):** open a [pre-filled plot-request form](https://github.com/marvinm2/AOP-Wiki-RDF-dashboard/issues/new?template=new-plot.md). The dashboard's [About page](https://aopwiki-dashboard.vhp4safety.nl/about) links to the same form.
 - **On GitHub:** go to the [issue tracker](https://github.com/marvinm2/AOP-Wiki-RDF-dashboard/issues), click **New issue**, and choose **New Plot Proposal**.
 
-A GitHub account is required to submit. Describe the question the plot should answer, whether it's a latest-snapshot or historical-trend view, the RDF properties involved, and the chart type you'd expect — the more concrete, the faster it can be built.
+A GitHub account is required to submit. Describe the question the plot should answer, whether it's a latest-snapshot or historical-trend view, the RDF properties involved, and the chart type you'd expect. The more concrete the request, the faster it can be built.
 
 ## Contributing
 
-### **Development Setup**
+### Development setup
 1. Fork the repository
 2. Create a feature branch
 3. Implement changes with tests
 4. Update documentation
 5. Submit a pull request
 
-### **Code Standards**
+### Code standards
 - Follow PEP 8 for Python code
-- Include comprehensive Google/Sphinx style docstrings
+- Include Google/Sphinx style docstrings
 - Use type hints for all functions and methods
 - Test all SPARQL queries and visualizations
 - Ensure responsive design for new UI elements
 
-### **Documentation**
-The project includes comprehensive Google/Sphinx format documentation:
+### Documentation
+The project includes Google/Sphinx format documentation:
 
-#### **Building Documentation**
+#### Building documentation
 ```bash
 # Install Sphinx dependencies
 pip install sphinx sphinx-rtd-theme
@@ -378,24 +378,23 @@ cd docs && make html
 open docs/build/html/index.html
 ```
 
-#### **Documentation Features**
-- **Professional Sphinx Documentation**: Complete API reference with VHP4Safety branding
-- **Google-Style Docstrings**: All functions documented with comprehensive examples
-- **Interactive API Reference**: Auto-generated from docstrings with cross-references
-- **Configuration Guides**: Detailed environment variable and deployment documentation
-- **Quick Start Guides**: Step-by-step setup and usage instructions
+#### What the documentation covers
+- API reference generated from the docstrings, with cross-references and VHP4Safety branding
+- Google-style docstrings with examples for all functions
+- Environment variables and deployment
+- Step-by-step setup and usage instructions
 
 ## Maintainers
 
-- **Lead maintainer:** Marvin Martens — Department of Translational Genomics, Maastricht University — [ORCID 0000-0003-2230-0840](https://orcid.org/0000-0003-2230-0840)
-- **Backup maintainer:** Egon Willighagen — Department of Translational Genomics, Maastricht University — [ORCID 0000-0001-7542-0286](https://orcid.org/0000-0001-7542-0286)
+- **Lead maintainer:** Marvin Martens, Department of Translational Genomics, Maastricht University ([ORCID 0000-0003-2230-0840](https://orcid.org/0000-0003-2230-0840))
+- **Backup maintainer:** Egon Willighagen, Department of Translational Genomics, Maastricht University ([ORCID 0000-0001-7542-0286](https://orcid.org/0000-0001-7542-0286))
 
 For questions, bug reports, and feature requests please open a [GitHub Issue](https://github.com/marvinm2/AOP-Wiki-RDF-dashboard/issues).
 
 ## License
 
-- **This dashboard's code** (Flask application, plot modules, templates, deployment files): MIT — see [`LICENSE`](LICENSE).
-- **Visualised AOP-Wiki RDF dataset**: Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA 4.0) — see the [AOPWikiRDF data licence](https://github.com/marvinm2/AOPWikiRDF/blob/master/data/LICENSE-DATA). Matches the upstream [AOP-Wiki](https://aopwiki.org/) content licence.
+- **This dashboard's code** (Flask application, plot modules, templates, deployment files): MIT; see [`LICENSE`](LICENSE).
+- **Visualised AOP-Wiki RDF dataset**: Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA 4.0); see the [AOPWikiRDF data licence](https://github.com/marvinm2/AOPWikiRDF/blob/master/data/LICENSE-DATA). Matches the upstream [AOP-Wiki](https://aopwiki.org/) content licence.
 
 ## Citation
 
@@ -414,7 +413,7 @@ For questions, issues, or feature requests:
 2. Review existing issues in the project repository
 3. Contact the VHP4Safety development team
 
-## Related Projects
+## Related projects
 
 - **VHP4Safety**: Virtual Human Platform for safety assessment
 - **AOP-Wiki**: Adverse Outcome Pathways knowledge base

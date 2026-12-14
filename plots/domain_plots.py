@@ -518,7 +518,7 @@ def plot_latest_domain_coverage(version: str = None, domain: str = DEFAULT_DOMAI
     subtitle = (
         f"{domain}: {selected_count} of {total_aops} AOPs "
         f"({100 * selected_count / total_aops:.1f}%) in snapshot {version_label}."
-        f"<br>Domains overlap — an AOP annotated in two of them is counted in both."
+        f"<br>Domains overlap: an AOP annotated in two of them is counted in both."
     )
     fig.update_layout(
         title={"text": f"AOP Coverage by Biological Domain<br><sub>{subtitle}</sub>"},

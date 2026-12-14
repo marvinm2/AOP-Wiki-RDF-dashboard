@@ -1,9 +1,9 @@
-# Virtuoso SPARQL Endpoint Tuning Recommendations
+# Virtuoso SPARQL endpoint tuning recommendations
 
 These settings are recommended for the Virtuoso instance serving the AOP-Wiki RDF dashboard.
 They are NOT applied by the dashboard Docker container (the dashboard queries an external SPARQL endpoint).
 
-## Recommended Settings
+## Recommended settings
 
 ### virtuoso.ini
 
@@ -27,5 +27,5 @@ ServerThreads = 10
 
 - The dashboard executes up to 5 parallel SPARQL queries during startup
 - Complex queries (completeness boxplot, OECD trend) may take 30-75 seconds
-- The `MaxQueryExecutionTime` setting is the most impactful for this workload
+- `MaxQueryExecutionTime` matters most for this workload
 - If queries return empty results after long waits, increase MaxQueryExecutionTime first

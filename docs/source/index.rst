@@ -1,11 +1,11 @@
 AOP-Wiki RDF Dashboard Documentation
 =====================================
 
-Welcome to the AOP-Wiki RDF Dashboard documentation. This Flask-based application provides 
-interactive visualizations for analyzing Adverse Outcome Pathway (AOP) data evolution over time.
+The AOP-Wiki RDF Dashboard is a Flask application with interactive visualizations of how
+Adverse Outcome Pathway (AOP) data has changed over time.
 
-The dashboard features comprehensive SPARQL integration, professional visualizations with 
-official house style branding, and extensive CSV export capabilities for all charts.
+The dashboard gets its data through SPARQL, draws its charts in the official house style,
+and has a CSV export for every chart.
 
 .. toctree::
    :maxdepth: 2
@@ -16,18 +16,18 @@ official house style branding, and extensive CSV export capabilities for all cha
    configuration
    api
 
-Key Features
-------------
+Features
+--------
 
-* **Interactive Dashboard**: Professional web interface with tabbed navigation
-* **Historical Analysis**: Time-series visualizations showing data evolution
-* **Latest Data Snapshots**: Current state analysis and entity counting
-* **SPARQL Integration**: Robust RDF query system with retry logic
-* **CSV Export System**: Download data behind every visualization
-* **Performance Optimized**: Parallel plot generation and caching
-* **Error Resilient**: Graceful degradation with fallback visualizations
+* Web interface with tabbed navigation
+* Time-series visualizations of how the data changed
+* Snapshots of the current state, with entity counts
+* SPARQL queries with retry logic
+* CSV download of the data behind every visualization
+* Parallel plot generation and caching
+* Fallback visualizations when a plot fails
 
-Quick Start
+Quick start
 -----------
 
 1. Install dependencies:
@@ -50,21 +50,21 @@ Quick Start
 
 4. Open http://localhost:5000 in your browser
 
-Architecture Overview
+Architecture overview
 --------------------
 
-The application consists of three main components:
+The application has three main components:
 
 **app.py**
     Flask application with parallel plot computation and CSV download endpoints
 
 **plots.py** 
-    Comprehensive visualization library with SPARQL integration and data processing
+    Visualization library with SPARQL queries and data processing
 
 **config.py**
     Centralized configuration management with validation and environment variables
 
-Visualization Categories
+Visualization categories
 -----------------------
 
 **Historical Trends**
@@ -85,15 +85,15 @@ Visualization Categories
     * Biological process/object ontology usage
     * Key Event annotation depth
 
-Performance Features
+Performance features
 -------------------
 
-* **Parallel Processing**: Concurrent plot generation using ThreadPoolExecutor
-* **Global Caching**: Data cached for CSV exports without recomputation
-* **Error Handling**: Individual plot failures don't affect overall system
-* **Health Monitoring**: Real-time endpoint status and performance tracking
+* Plots are generated in parallel with ThreadPoolExecutor
+* Plot data is cached, so CSV exports need no recomputation
+* A failing plot does not affect the rest of the system
+* Real-time endpoint status and performance tracking
 
-Brand Integration
+Brand integration
 ----------------
 
 All visualizations use the official house style color palette:

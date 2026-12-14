@@ -1,9 +1,9 @@
 API Reference
 =============
 
-This section provides detailed documentation for all modules in the AOP-Wiki RDF Dashboard.
+This section documents all modules of the AOP-Wiki RDF Dashboard.
 
-Main Application Module
+Main application module
 -----------------------
 
 .. automodule:: app
@@ -11,7 +11,7 @@ Main Application Module
    :undoc-members:
    :show-inheritance:
 
-Visualization and Data Processing
+Visualization and data processing
 --------------------------------
 
 .. automodule:: plots
@@ -19,7 +19,7 @@ Visualization and Data Processing
    :undoc-members:
    :show-inheritance:
 
-Configuration Management
+Configuration management
 ------------------------
 
 .. automodule:: config

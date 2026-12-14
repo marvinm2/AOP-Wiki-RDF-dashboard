@@ -3389,7 +3389,7 @@ def plot_latest_life_stage(version: str = None) -> str:
     subtitle = (
         f"AOPs annotated with at least one life-stage: "
         f"{total_aops - label_counts.get(UNSPECIFIED, 0)}/{total_aops}."
-        f"<br>Sex applicability is not structured in the RDF — see methodology note."
+        f"<br>Sex applicability is not structured in the RDF; see methodology note."
     )
     fig.update_layout(
         title={"text": f"AOP Life-Stage Applicability<br><sub>{subtitle}</sub>"},
@@ -4470,7 +4470,7 @@ def plot_latest_ontology_coverage_holes(version: str = None,
                        f"by subtree size. {shown_note}<br>"
                        f"{used_in_branch} of {branch_size} terms in this branch are used "
                        f"({pct_used:.1f}%), v{version_str}. Unused here means no "
-                       f"machine-readable annotation — not absent biology.</sub>"},
+                       f"machine-readable annotation, not absent biology.</sub>"},
         xaxis_title="Terms in the unused sub-branch",
         yaxis_title=None,
         showlegend=False,
