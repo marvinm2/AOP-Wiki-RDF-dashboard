@@ -145,3 +145,11 @@ def test_the_note_discloses_the_queries():
     assert queries[0] == ah._query(ah.KE_QUERY, 3)
     assert queries[1] == ah._query(ah.AOP_QUERY, 3)
     assert any("dc:title ?title" in q and "aopo:KeyEvent" in q for q in queries)
+
+
+@pytest.mark.slow  # importing app runs the startup precompute
+@pytest.mark.parametrize("query", ["", "?aop=", "?aop=abc"])
+def test_composition_download_without_valid_aop_is_400(query):
+    import app as dashboard
+    resp = dashboard.app.test_client().get(f"/download/latest/aop_composition{query}")
+    assert resp.status_code == 400
