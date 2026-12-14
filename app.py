@@ -369,6 +369,9 @@ def _rewarm_plot_cache(cache_key: str) -> bool:
 
 register_cache_rewarm(_rewarm_plot_cache)
 
+# Content types for image downloads: SVG is image/svg+xml, not image/svg (#281).
+IMAGE_EXPORT_MIMETYPES = {'png': 'image/png', 'svg': 'image/svg+xml'}
+
 # Pin latest version in caches so it is never evicted
 _latest_version = get_latest_version()
 
@@ -683,7 +686,7 @@ def _export_response(plot_name, *, filename_base=None, version=None, start=None,
             body = export_figure_as_image(plot_name, export_format, start=start, end=end, version=version)
             if not body:
                 return "No figure available for export", 404
-            mimetype = f'image/{export_format}'
+            mimetype = IMAGE_EXPORT_MIMETYPES[export_format]
         else:
             return f"Unsupported format: {export_format}. Use csv, png, or svg.", 400
 
