@@ -31,7 +31,6 @@ import collections
 import csv
 import hashlib
 import logging
-import os
 import threading
 import time
 from typing import Dict, List, Optional, Tuple
@@ -42,6 +41,7 @@ import plotly.graph_objects as go
 from . import query_store
 from .shared import (
     BRAND_COLORS,
+    PROPERTY_LABELS_CSV,
     ENTITY_TYPE_CLASSES,
     SparqlUnavailable,
     _plot_data_cache,
@@ -130,9 +130,8 @@ def _type_name(class_iri: str) -> str:
 
 def _labels() -> Dict[str, str]:
     """Readable names of predicates, from property_labels.csv."""
-    path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "property_labels.csv")
     try:
-        with open(path, newline="") as fh:
+        with open(PROPERTY_LABELS_CSV, newline="") as fh:
             return {row["uri"]: row["label"] for row in csv.DictReader(fh)}
     except OSError:
         return {}

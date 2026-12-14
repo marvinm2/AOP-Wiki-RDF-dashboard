@@ -75,6 +75,11 @@ from . import query_store
 
 logger = logging.getLogger(__name__)
 
+# The curated predicate labels, next to the package so no reader depends on
+# the working directory (#285).
+PROPERTY_LABELS_CSV = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "property_labels.csv")
+
 class VersionedPlotCache:
     """Cache with TTL expiry, max-version cap, and pinned latest version.
 
@@ -601,7 +606,7 @@ def get_properties_for_entity(entity_type: str) -> Dict[str, List[Dict[str, str]
     entity_type = entity_type.upper()
 
     # Read property labels CSV
-    df = safe_read_csv('property_labels.csv')
+    df = safe_read_csv(PROPERTY_LABELS_CSV)
 
     if df.empty:
         logger.warning("property_labels.csv is empty or could not be read")
