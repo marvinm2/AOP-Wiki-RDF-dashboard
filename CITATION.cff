@@ -9,10 +9,6 @@ authors:
     given-names: Marvin
     orcid: "https://orcid.org/0000-0003-2230-0840"
     affiliation: "Department of Translational Genomics, Maastricht University"
-  - family-names: Willighagen
-    given-names: Egon L.
-    orcid: "https://orcid.org/0000-0001-7542-0286"
-    affiliation: "Department of Translational Genomics, Maastricht University"
 url: "https://aopwiki-dashboard.vhp4safety.nl"
 repository-code: "https://github.com/marvinm2/AOP-Wiki-RDF-dashboard"
 license: MIT
