@@ -124,7 +124,7 @@ jobs:
             --arg version "$version" \
             --arg date "$version" \
             --arg description "<p>Per-version plot bundles exported from the AOP-Wiki RDF Dashboard (<a href=\"https://aopwiki-dashboard.vhp4safety.nl\">aopwiki-dashboard.vhp4safety.nl</a>). Each bundle contains every snapshot plot rendered at a given quarterly version (PNG + SVG), the underlying data (CSV), and a manifest with the SPARQL query for every plot, plus a trends bundle covering the full version history. Generated from the versioned endpoint <a href=\"https://aopwiki-multirdf.vhp4safety.nl/sparql\">aopwiki-multirdf.vhp4safety.nl/sparql</a>. Method: <a href=\"https://doi.org/10.1089/aivt.2021.0010\">doi.org/10.1089/aivt.2021.0010</a>.</p>" \
-            --argjson creators '[{"name": "Martens, Marvin", "affiliation": "Department of Translational Genomics, Maastricht University, Maastricht, the Netherlands", "orcid": "0000-0003-2230-0840"}, {"name": "Willighagen, Egon", "affiliation": "Department of Translational Genomics, Maastricht University, Maastricht, the Netherlands", "orcid": "0000-0001-7542-0286"}]' \
+            --argjson creators '[{"name": "Martens, Marvin", "affiliation": "Department of Translational Genomics, Maastricht University, Maastricht, the Netherlands", "orcid": "0000-0003-2230-0840"}]' \
             --argjson related_identifiers '[{"identifier": "10.1089/aivt.2021.0010", "relation": "isDocumentedBy", "resource_type": "publication-article", "scheme": "doi"}, {"identifier": "10.5281/zenodo.13353286", "relation": "isDerivedFrom", "scheme": "doi"}]' \
             --argjson communities '[{"identifier": "vhp4safety"}]' \
             --argjson grants '[{"id": "10.13039/501100003246::36952"}]' \
