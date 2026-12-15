@@ -180,3 +180,27 @@ def test_pages_keep_wellformed_versions_when_registry_is_empty(client, monkeypat
     resp = client.get(f"/api/plot/latest_entity_counts?version={KNOWN[0]}")
     assert resp.status_code == 400
     assert client.plot_calls == []
+
+
+# --- /download/bulk filename parameters (#292) -------------------------------
+
+@pytest.mark.parametrize("arg", ["start", "end"])
+@pytest.mark.parametrize("bad", [INJECTION, "x\r\nSet-Cookie: a=b", "2026-10-01;filename=evil.exe", "latest"])
+def test_range_args_must_be_dates_on_data_routes(client, arg, bad):
+    for url in (f"/download/bulk?category=all&formats=csv&{arg}={{v}}",
+                f"/download/trend/latest_entity_counts?format=csv&{arg}={{v}}"):
+        resp = client.get(url.format(v=bad))
+        assert resp.status_code == 400, url
+        assert bad not in resp.get_data(as_text=True)
+
+
+def test_range_dates_need_not_be_loaded_versions(client):
+    # A range may start between releases, so only the format is checked.
+    with client.application.test_request_context("/download/bulk?start=2020-01-01&end=2022-01-01"):
+        assert client.application.preprocess_request() is None
+
+
+def test_bulk_rejects_unknown_category(client):
+    resp = client.get("/download/bulk?category=evil%22%3B.exe&plots=latest_entity_counts&formats=csv")
+    assert resp.status_code == 400
+    assert "evil" not in resp.get_data(as_text=True)
