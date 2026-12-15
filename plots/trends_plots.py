@@ -64,6 +64,7 @@ from .shared import (
     BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache,
     run_sparql_query, run_sparql_query_with_retry, extract_counts,
     safe_read_csv, PROPERTY_LABELS_CSV, create_fallback_plot, get_properties_for_entity,
+    filter_properties_for_entity,
     get_all_versions, render_plot_html, apply_snapshot_xaxis,
     build_property_presence_figure, mask_property_prefix_zeros,
     humanize_predicate_uri,
@@ -3363,9 +3364,7 @@ def plot_entity_completeness_trends(label_file=PROPERTY_LABELS_CSV) -> str:
         display_label = config["label"]
 
         # Filter properties applicable to this entity type
-        applicable_props = df_labels[
-            df_labels["applies_to"].fillna("").str.contains(entity_type, case=False, na=False)
-        ]
+        applicable_props = filter_properties_for_entity(df_labels, entity_type)
 
         if applicable_props.empty:
             continue
@@ -3892,9 +3891,9 @@ def plot_aop_completeness_boxplot(label_file=PROPERTY_LABELS_CSV) -> tuple[str, 
         return fallback, fallback, fallback
 
     # Load properties for each entity type from CSV
-    aop_properties_df = df_labels[df_labels['applies_to'].str.contains('AOP', na=False)]
-    ke_properties_df = df_labels[df_labels['applies_to'].str.contains('KE', na=False)]
-    ker_properties_df = df_labels[df_labels['applies_to'].str.contains('KER', na=False)]
+    aop_properties_df = filter_properties_for_entity(df_labels, 'AOP')
+    ke_properties_df = filter_properties_for_entity(df_labels, 'KE')
+    ker_properties_df = filter_properties_for_entity(df_labels, 'KER')
 
     # Get initial property sets
     aop_props_all = set(aop_properties_df['uri'].tolist())
@@ -4196,9 +4195,7 @@ def plot_oecd_completeness_trend(label_file=PROPERTY_LABELS_CSV) -> str:
             return create_fallback_plot("OECD Completeness Trend", "No property labels available")
 
         # Filter properties applicable to AOPs
-        aop_props_df = df_labels[
-            df_labels["applies_to"].fillna("").str.contains("AOP", case=False, na=False)
-        ]
+        aop_props_df = filter_properties_for_entity(df_labels, "AOP")
         if aop_props_df.empty:
             return create_fallback_plot("OECD Completeness Trend", "No AOP properties configured")
 
@@ -4390,9 +4387,9 @@ def plot_aop_completeness_boxplot_by_status():
     properties_df = safe_read_csv(PROPERTY_LABELS_CSV, default_properties)
 
     # Filter properties for each entity type
-    aop_properties_df = properties_df[properties_df['applies_to'].str.contains('AOP', na=False)]
-    ke_properties_df = properties_df[properties_df['applies_to'].str.contains('KE', na=False)]
-    ker_properties_df = properties_df[properties_df['applies_to'].str.contains('KER', na=False)]
+    aop_properties_df = filter_properties_for_entity(properties_df, 'AOP')
+    ke_properties_df = filter_properties_for_entity(properties_df, 'KE')
+    ker_properties_df = filter_properties_for_entity(properties_df, 'KER')
 
     aop_props = set([p["uri"] for _, p in aop_properties_df.iterrows()])
     ke_props = set([p["uri"] for _, p in ke_properties_df.iterrows()])

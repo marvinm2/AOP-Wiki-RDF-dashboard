@@ -572,6 +572,20 @@ def safe_read_csv(filename: str, default_data: Optional[List[Dict]] = None) -> p
         return pd.DataFrame()
 
 
+def filter_properties_for_entity(df: pd.DataFrame, entity_type: str) -> pd.DataFrame:
+    """Rows of a property_labels.csv frame whose ``applies_to`` lists the entity type.
+
+    ``applies_to`` is pipe-separated ("AOP|KE|KER"), so it is split and compared
+    whole. A substring test lets "KE" match "KER", which puts the KER-only
+    properties in the Key Event denominator (#304). Case-insensitive.
+    """
+    wanted = entity_type.strip().upper()
+    applies_to = df['applies_to'].fillna('').astype(str)
+    return df[applies_to.map(
+        lambda cell: wanted in {part.strip().upper() for part in cell.split('|')}
+    ).astype(bool)]
+
+
 def get_properties_for_entity(entity_type: str) -> Dict[str, List[Dict[str, str]]]:
     """Get properties for a specific entity type, grouped by property category.
 
@@ -603,8 +617,6 @@ def get_properties_for_entity(entity_type: str) -> Dict[str, List[Dict[str, str]
         Properties are included if entity_type appears in the pipe-separated
         applies_to column (e.g., "AOP|KE|KER" includes AOP, KE, and KER).
     """
-    entity_type = entity_type.upper()
-
     # Read property labels CSV
     df = safe_read_csv(PROPERTY_LABELS_CSV)
 
@@ -612,15 +624,7 @@ def get_properties_for_entity(entity_type: str) -> Dict[str, List[Dict[str, str]
         logger.warning("property_labels.csv is empty or could not be read")
         return {}
 
-    # Filter properties that apply to this entity type. applies_to is
-    # pipe-separated ("AOP|KE|KER"), so it has to be split and matched whole:
-    # a substring test lets "KE" match "KER", which handed every KE view the two
-    # KER-only properties (has_upstream_key_event / has_downstream_key_event) as
-    # permanently-zero series.
-    applies_to = df['applies_to'].fillna('').astype(str)
-    filtered_df = df[applies_to.apply(
-        lambda cell: entity_type in {part.strip().upper() for part in cell.split('|')}
-    )]
+    filtered_df = filter_properties_for_entity(df, entity_type)
 
     # Group by property type
     grouped = {}
