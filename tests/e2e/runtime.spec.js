@@ -64,7 +64,7 @@ test('ARIA snapshot: the snapshot controls are labelled', async ({ page }) => {
         - slider "Snapshot version"
         - list:
           - listitem: /AOP modified dates unreliable \\(2023-04-29 to 2024-04-01\\)/
-          - listitem: /OECD status wipe \\(2024-01-01 to 2024-04-01\\)/
+          - listitem: /SAAOP statuses dropped \\(2024-01-01 to 2024-04-01\\)/
     `);
     await expect(page.getByRole('slider', { name: 'Snapshot version' }))
         .toHaveAttribute('aria-valuetext', `${VERSIONS[0]} (current)`);

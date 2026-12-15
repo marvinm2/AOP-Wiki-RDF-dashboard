@@ -32,6 +32,21 @@ def test_applies_to_is_matched_whole(entity):
     assert got == want
 
 
+@pytest.mark.parametrize("entity,uris", [
+    ("AOP", ["http://purl.org/dc/terms/isPartOf"]),
+    ("KE", ["http://aopkb.org/aop_ontology#has_evidence", "http://purl.org/dc/elements/1.1/creator",
+            "http://purl.org/dc/terms/created", "http://purl.org/dc/terms/modified"]),
+    ("KER", ["http://aopkb.org/aop_ontology#has_evidence", "http://purl.org/dc/elements/1.1/creator",
+             "http://purl.org/dc/elements/1.1/title", "http://purl.org/dc/elements/1.1/source",
+             "http://aopkb.org/aop_ontology#OrganContext", "http://aopkb.org/aop_ontology#CellTypeContext"]),
+])
+def test_properties_that_never_occur_are_not_scored(entity, uris):
+    """Checked on all 35 releases (2018-04-01 to 2026-10-01): none of these occurs
+    on that entity type, so listing one only lowers the score. Add it back when
+    the converter starts writing it."""
+    assert not set(uris) & set(filter_properties_for_entity(LABELS, entity)["uri"])
+
+
 def test_case_spaces_and_empty_cells():
     df = pd.DataFrame({"uri": list("abcd"), "applies_to": ["ke | AOP", "KER", None, "NONE"]})
     assert list(filter_properties_for_entity(df, "KE")["uri"]) == ["a"]

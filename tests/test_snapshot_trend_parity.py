@@ -18,7 +18,7 @@ from plots import query_store, shared
 GRAPH = "http://aopwiki.org/graph/"
 VERSION = "2026-10-01"
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-TITLE = "http://purl.org/dc/elements/1.1/title"
+LABEL = "http://www.w3.org/2000/01/rdf-schema#label"  # occurs on every entity type
 
 
 def answer(query):
@@ -28,12 +28,12 @@ def answer(query):
     if "?total" in query and "?status" in query:
         return [{"status": {"value": "WPHA/WNT Endorsed"}, "total": {"value": "8"}}]
     if "?count_with_property" in query:
-        return [{"status": {"value": "WPHA/WNT Endorsed"}, "p": {"value": TITLE},
+        return [{"status": {"value": "WPHA/WNT Endorsed"}, "p": {"value": LABEL},
                  "count_with_property": {"value": "6"}}]
     if "?total" in query:
         return [{"graph": {"value": GRAPH + v}, "total": {"value": "10"}}
                 for v in ("2024-01-01", "2025-01-01")]
-    return [{"graph": {"value": GRAPH + v}, "p": {"value": TITLE}, "count": {"value": n}}
+    return [{"graph": {"value": GRAPH + v}, "p": {"value": LABEL}, "count": {"value": n}}
             for v, n in (("2024-01-01", "4"), ("2025-01-01", "7"))]
 
 

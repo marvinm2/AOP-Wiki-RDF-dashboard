@@ -313,10 +313,12 @@ PLOT_RECOVERY_COOLDOWN=60   # minimum seconds between recomputes of a trend plot
 ### Property configuration
 Edit `property_labels.csv` to customize AOP completeness analysis:
 ```csv
-uri,label,type
-http://aopkb.org/aop_ontology#has_key_event,Has Key Event,Content
-http://purl.org/dc/elements/1.1/title,Title,Essential
+uri,label,type,applies_to
+http://aopkb.org/aop_ontology#has_key_event,Has Key Event,Content,AOP
+http://purl.org/dc/elements/1.1/title,Title,Essential,AOP|KE|Stressor
 ```
+`applies_to` lists the entity types a property is scored on, separated by `|`. List a type only if
+the property occurs on it in at least one release: one that never does lowers every score of that type.
 
 ## Troubleshooting
 

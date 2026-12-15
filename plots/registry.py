@@ -301,12 +301,14 @@ TIMELINE_EVENTS: list[dict] = [
                    "modified date; from 2024-04-01 most AOPs carry 2023-04-29."),
     },
     {
-        "id": "oecd-status-wipe",
+        "id": "saaop-status-dropped",
         "date": "2024-04-01",
         "start": "2024-01-01",
         "end": "2024-04-01",
-        "label": "OECD status wipe",
-        "detail": "AOPs with an OECD status fell from 295 (2024-01-01) to 133 (2024-04-01).",
+        "label": "SAAOP statuses dropped",
+        "detail": ("From 2024-04-01 AOP-Wiki no longer exports SAAOP statuses, which older graphs hold "
+                   "next to the OECD ones. AOPs with any status fell from 295 to 133; the OECD "
+                   "statuses did not change."),
     },
 ]
 
