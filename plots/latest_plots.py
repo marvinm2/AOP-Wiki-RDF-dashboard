@@ -67,7 +67,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from .versions import graph_iri
 from .shared import (
     resolves_version,
-    BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache, run_sparql_query, safe_read_csv, PROPERTY_LABELS_CSV, create_fallback_plot,
+    BRAND_COLORS, config, _plot_data_cache, _plot_figure_cache, run_sparql_query, safe_read_csv, filter_properties_for_entity, PROPERTY_LABELS_CSV, create_fallback_plot,
     render_plot_html, OECD_STATUS_ORDER, PROPERTY_TYPE_ORDER, pad_axis_for_outside_labels,
     ontology_bucket, ontology_bucket_sparql,
 )
@@ -1117,9 +1117,9 @@ def plot_latest_ke_annotation_depth(version: str = None, depth_chart: str = "bar
 
 
 # Entity types the completeness-by-status chart covers. ``applies_to`` selects
-# rows of property_labels.csv by substring (so "KE" also matches KER-only rows,
-# as it always has); ``link`` is the AOP predicate reaching the entity, or None
-# for the AOPs themselves; ``defaults`` stand in if the CSV cannot be read.
+# rows of property_labels.csv (filter_properties_for_entity); ``link`` is the AOP
+# predicate reaching the entity, or None for the AOPs themselves; ``defaults``
+# stand in if the CSV cannot be read.
 _COMPLETENESS_STATUS_ENTITIES = {
     "aop": {
         "label": "AOP", "cls": "aopo:AdverseOutcomePathway", "link": None,
@@ -1179,7 +1179,7 @@ def plot_latest_completeness_by_status(version: str = None, entity: str = "aop")
     where_filter, order_limit = _build_graph_filter(version)
 
     properties_df = safe_read_csv(PROPERTY_LABELS_CSV, cfg["defaults"])
-    entity_properties_df = properties_df[properties_df['applies_to'].str.contains(cfg["applies_to"], na=False)]
+    entity_properties_df = filter_properties_for_entity(properties_df, cfg["applies_to"])
     properties = entity_properties_df.to_dict(orient="records")
 
     # Build FILTER clause for properties
