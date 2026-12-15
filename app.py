@@ -385,6 +385,10 @@ _latest_version = get_latest_version()
 # short ?a= / ?b= aliases.
 VERSION_ARGS = ('version', 'against', 'a', 'b')
 VERSION_ARG_KEYWORDS = {'against': {'previous'}}
+# Snapshot-range bounds (#44, #292): any YYYY-MM-DD date, not only a loaded
+# version, since a range may start between releases. Checked on data routes,
+# where they reach exports and download filenames.
+RANGE_ARGS = ('start', 'end')
 _DATA_ROUTE_PREFIXES = ('/api/', '/download/')
 
 
@@ -424,9 +428,15 @@ def _validate_version_args():
     filename or the usage stats. API and download routes answer 400; pages drop
     the bad parameter and redirect, which shows the latest version.
     """
+    is_data_route = request.path.startswith(_DATA_ROUTE_PREFIXES)
+    if is_data_route:
+        bad_range = [name for name in RANGE_ARGS
+                     if any(v and not is_version_string(v) for v in request.args.getlist(name))]
+        if bad_range:
+            return jsonify({'error': f"Expected YYYY-MM-DD in ?{', ?'.join(bad_range)}=",
+                            'success': False}), 400
     if not any(request.args.get(name) for name in VERSION_ARGS):
         return None
-    is_data_route = request.path.startswith(_DATA_ROUTE_PREFIXES)
     bad = _invalid_version_args(is_known_version if is_data_route else _page_version_ok)
     if not bad:
         return None
@@ -828,7 +838,10 @@ def download_bulk():
         category = request.args.get('category', '').lower()
         plots_param = request.args.get('plots', '')
 
-        if category and category in categories:
+        if category and category not in categories:
+            # Only a known category reaches the filename (#292).
+            return f"Unknown category. Use one of: {', '.join(sorted(categories))}", 400
+        if category:
             plot_names = categories[category]
         elif plots_param:
             plot_names = [p.strip() for p in plots_param.split(',')]
@@ -870,7 +883,7 @@ def download_bulk():
 
     except Exception as e:
         logger.error(f"Bulk download failed: {str(e)}")
-        return f"Bulk download failed: {str(e)}", 500
+        return "Bulk download failed", 500
 
 
 # Individual plot endpoints for lazy loading
