@@ -4,19 +4,19 @@ http://aopkb.org/aop_ontology#has_key_event_relationship,Has Key Event Relations
 http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C54571,Prototypical Stressors,Content,AOP
 http://aopkb.org/aop_ontology#has_molecular_initiating_event,Has Molecular Initiating Event,Content,AOP
 http://aopkb.org/aop_ontology#has_adverse_outcome,Has Adverse Outcome,Content,AOP
-http://purl.org/dc/elements/1.1/title,Title,Essential,AOP|KE|KER|Stressor
+http://purl.org/dc/elements/1.1/title,Title,Essential,AOP|KE|Stressor
 http://purl.org/dc/terms/abstract,Abstract,Essential,AOP
 http://xmlns.com/foaf/0.1/page,Page,Metadata,AOP|KE|KER|Stressor
-http://purl.org/dc/elements/1.1/creator,Creator,Metadata,AOP|KE|KER
-http://purl.org/dc/terms/created,Creation Date,Metadata,AOP|KE|KER
-http://purl.org/dc/terms/modified,Modification Date,Metadata,AOP|KE|KER
+http://purl.org/dc/elements/1.1/creator,Creator,Metadata,AOP
+http://purl.org/dc/terms/created,Creation Date,Metadata,AOP|KER
+http://purl.org/dc/terms/modified,Modification Date,Metadata,AOP|KER
 http://www.w3.org/2000/01/rdf-schema#label,Label,Essential,AOP|KE|KER|Stressor
 http://www.w3.org/2000/01/rdf-schema#seeAlso,Web Link,Metadata,AOP|KE|KER
 http://purl.org/dc/elements/1.1/identifier,Identifier,Metadata,AOP|KE|KER
 http://purl.org/dc/elements/1.1/description,Description,Essential,AOP|KE|KER|Stressor
 http://aopkb.org/aop_ontology#AopContext,Domain of Applicability,Context,AOP
 http://aopkb.org/aop_ontology#LifeStageContext,Life Stage Applicability,Context,AOP|KE|KER
-http://aopkb.org/aop_ontology#has_evidence,Has Evidence,Assessment,AOP|KE|KER
+http://aopkb.org/aop_ontology#has_evidence,Has Evidence,Assessment,AOP
 http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25217,Overall Assessment,Assessment,AOP
 http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25688,OECD Status,Metadata,AOP
 http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25725,Considerations for Applications,Assessment,AOP
@@ -25,10 +25,10 @@ http://purl.obolibrary.org/obo/PATO_0000047,Sex Applicability,Context,AOP|KE|KER
 http://purl.org/dc/terms/alternative,Alternative Title,Metadata,AOP
 http://edamontology.org/operation_3799,Quantitative Understanding,Assessment,AOP
 http://www.w3.org/1999/02/22-rdf-syntax-ns#type,Type,Metadata,AOP
-http://purl.org/dc/elements/1.1/source,Source,Metadata,KE|KER
-http://purl.org/dc/terms/isPartOf,AOP Context,Context,AOP
-http://aopkb.org/aop_ontology#CellTypeContext,Cell Type Applicability,Context,KE|KER
-http://aopkb.org/aop_ontology#OrganContext,Organ Applicability,Context,KE|KER
+http://purl.org/dc/elements/1.1/source,Source,Metadata,KE
+http://purl.org/dc/terms/isPartOf,AOP Context,Context,NONE
+http://aopkb.org/aop_ontology#CellTypeContext,Cell Type Applicability,Context,KE
+http://aopkb.org/aop_ontology#OrganContext,Organ Applicability,Context,KE
 http://aopkb.org/aop_ontology#hasBiologicalEvent,Has Biological Event,Content,KE
 http://edamontology.org/data_1025,Gene Identifier,Content,NONE
 http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#C25664,Level of Biological Organisation,Context,KE

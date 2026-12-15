@@ -19,6 +19,7 @@ from plots.shared import _plot_data_cache, _plot_figure_cache
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GRAPH = "http://aopwiki.org/graph/"
 TITLE_URI = "http://purl.org/dc/elements/1.1/title"
+LABEL_URI = "http://www.w3.org/2000/01/rdf-schema#label"  # occurs on every entity type
 
 
 @pytest.fixture(autouse=True)
@@ -103,9 +104,9 @@ def _status_answer(query):
         return [{"graph": {"value": GRAPH + VERSION}}]
     if "?total" in query:
         return [{"status": {"value": ENDORSED}, "total": {"value": "8"}}]
-    return [{"status": {"value": ENDORSED}, "p": {"value": TITLE_URI},
+    return [{"status": {"value": ENDORSED}, "p": {"value": LABEL_URI},
              "count_with_property": {"value": "6"}},
-            {"p": {"value": TITLE_URI}, "count_with_property": {"value": "1"}}]
+            {"p": {"value": LABEL_URI}, "count_with_property": {"value": "1"}}]
 
 
 @pytest.mark.parametrize("entity", STATUS)

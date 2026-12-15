@@ -105,7 +105,7 @@ def test_figure_places_one_column_per_anchor_without_overlap():
 
     # The 2024-04-01 wipe falls between the 2024 and 2025 columns.
     assert [round(s.x0, 3) for s in fig.layout.shapes] == [0.75]
-    assert any("status wipe" in a.text for a in fig.layout.annotations)
+    assert any("SAAOP statuses dropped" in a.text for a in fig.layout.annotations)
     assert "4 of 5 AOPs changed status" in fig.layout.title.text
 
 

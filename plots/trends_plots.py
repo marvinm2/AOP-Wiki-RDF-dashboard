@@ -1358,14 +1358,14 @@ def _render_oecd_status_journey(links: pd.DataFrame, changed: int, total: int) -
     for i, a in enumerate(anchors):
         fig.add_annotation(x=i / last, y=1.0, yshift=8, xref="paper", yref="paper", text=a,
                            showarrow=False, yanchor="bottom", font=dict(size=11))
-    # The 2024-04-01 status wipe falls between the 2024 and 2025 anchors.
+    # The 2024-04-01 release, without SAAOP statuses (#303), falls between the 2024 and 2025 anchors.
     after = [i for i, a in enumerate(anchors) if a >= "2024-04-01"]
     if after and after[0] > 0 and anchors[after[0] - 1] < "2024-04-01":
         x = (after[0] - 0.5) / last
         fig.add_shape(type="line", xref="paper", yref="paper", x0=x, x1=x, y0=-0.02, y1=1.0,
                       line=dict(color=BRAND_COLORS["magenta"], width=1.5, dash="dash"))
         fig.add_annotation(x=x, y=-0.03, xref="paper", yref="paper", yanchor="top", showarrow=False,
-                           text="OECD status wipe (2024-04-01)", font=dict(size=11, color=BRAND_COLORS["magenta"]))
+                           text="SAAOP statuses dropped (2024-04-01)", font=dict(size=11, color=BRAND_COLORS["magenta"]))
     fig.update_layout(
         title=dict(text="OECD Status Journey of AOPs, yearly"
                         f"<br><sup>{changed} of {total} AOPs changed status at least once across "
