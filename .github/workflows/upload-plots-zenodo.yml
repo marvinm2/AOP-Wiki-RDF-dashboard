@@ -91,6 +91,20 @@ jobs:
           echo "new_deposition_id=$(echo "$draft" | jq -r '.id')" >> "$GITHUB_ENV"
           echo "new_bucket_url=$bucket" >> "$GITHUB_ENV"
 
+      - name: Remove files carried over from the previous version
+        if: env.configured == 'true'
+        run: |
+          set -euo pipefail
+          # A new Zenodo version starts with the previous version's files; each
+          # version should hold only its own bundles (#294).
+          files=$(curl -s -H "Authorization: Bearer $ZENODO_ACCESS_TOKEN" \
+            "https://zenodo.org/api/deposit/depositions/$new_deposition_id/files")
+          for id in $(echo "$files" | jq -r '.[]?.id'); do
+            echo "Removing carried-over file $id"
+            curl -s -f -X DELETE -H "Authorization: Bearer $ZENODO_ACCESS_TOKEN" \
+              "https://zenodo.org/api/deposit/depositions/$new_deposition_id/files/$id" > /dev/null
+          done
+
       - name: Upload bundles
         if: env.configured == 'true'
         run: |

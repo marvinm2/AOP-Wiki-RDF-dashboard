@@ -34,7 +34,24 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from tests.test_all_downloads import LATEST_PLOTS, TREND_PLOTS  # single source of truth
+from plots import registry  # single source of truth for the plot list (#294)
+
+# Snapshot views that need a user choice no bundle can make (one AOP of ~600).
+NEEDS_INPUT = {"aop": "needs ?aop=<id>; one AOP's composition, not a whole-version view"}
+
+
+def snapshot_plots() -> list[str]:
+    """Every snapshot plot in the registry except those needing a NEEDS_INPUT parameter."""
+    return [s.id for s in registry.snapshot_specs() if not set(s.params) & NEEDS_INPUT.keys()]
+
+
+def skipped_plots() -> dict[str, str]:
+    """Registry plots left out of the bundles, with the reason (recorded in the manifest)."""
+    return {s.id: NEEDS_INPUT[p] for s in registry.snapshot_specs() for p in s.params if p in NEEDS_INPUT}
+
+
+def trend_plots() -> list[str]:
+    return [s.id for s in registry.trend_specs()]
 
 GRAPH_BASE = "http://aopwiki.org/graph/"
 FORMATS = ("csv", "png", "svg")
@@ -50,7 +67,8 @@ def export_version(client, version: str, out_dir: Path, formats=FORMATS) -> dict
     """Export every snapshot (latest_*) plot at `version`. Returns a manifest dict."""
     vdir = out_dir / version
     files: list[dict] = []
-    for plot in LATEST_PLOTS:
+    missing: list[dict] = []
+    for plot in snapshot_plots():
         # View first so the version-specific cache keys are populated.
         client.get(f"/api/plot/{plot}?version={version}")
         for fmt in formats:
@@ -58,6 +76,8 @@ def export_version(client, version: str, out_dir: Path, formats=FORMATS) -> dict
             if resp.status_code == 200 and resp.get_data():
                 n = _write(vdir / f"{plot}.{fmt}", resp.get_data())
                 files.append({"plot": plot, "format": fmt, "bytes": n})
+            else:
+                missing.append({"plot": plot, "format": fmt, "status": resp.status_code})
     manifest = {
         "version": version,
         "graph_uri": f"{GRAPH_BASE}{version}",
@@ -65,6 +85,8 @@ def export_version(client, version: str, out_dir: Path, formats=FORMATS) -> dict
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "scope": "latest-snapshot plots at this version",
         "files": files,
+        "not_exported": missing,
+        "skipped": skipped_plots(),
         "methodology": "methodology.json (SPARQL query per plot, in this bundle)",
     }
     (vdir / "manifest.json").write_text(json.dumps(manifest, indent=2))
@@ -79,17 +101,21 @@ def export_trends(client, out_dir: Path, formats=FORMATS) -> dict:
     """Export the whole-history trend plots once into a `trends/` bundle."""
     tdir = out_dir / "trends"
     files: list[dict] = []
-    for plot in TREND_PLOTS:
+    missing: list[dict] = []
+    for plot in trend_plots():
         for fmt in formats:
             resp = client.get(f"/download/trend/{plot}?format={fmt}")
             if resp.status_code == 200 and resp.get_data():
                 n = _write(tdir / f"{plot}.{fmt}", resp.get_data())
                 files.append({"plot": plot, "format": fmt, "bytes": n})
+            else:
+                missing.append({"plot": plot, "format": fmt, "status": resp.status_code})
     manifest = {
         "scope": "historical trend plots (full version history)",
         "endpoint": os.environ.get("SPARQL_ENDPOINT", "http://localhost:8890/sparql"),
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "files": files,
+        "not_exported": missing,
     }
     (tdir / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
@@ -137,14 +163,14 @@ def main() -> int:
     for v in targets:
         print(f"Exporting version {v} ...")
         m = export_version(client, v, out_dir, formats)
-        print(f"  {len(m['files'])} files")
+        print(f"  {len(m['files'])} files, {len(m['not_exported'])} not exported")
         if args.zip:
             _zip_dir(out_dir / v, out_dir / f"aopwiki-plots-{v}.zip")
 
     if not args.no_trends:
         print("Exporting trends bundle ...")
         m = export_trends(client, out_dir, formats)
-        print(f"  {len(m['files'])} files")
+        print(f"  {len(m['files'])} files, {len(m['not_exported'])} not exported")
         if args.zip:
             _zip_dir(out_dir / "trends", out_dir / "aopwiki-plots-trends.zip")
 
