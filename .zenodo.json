@@ -13,6 +13,7 @@
   ],
   "related_identifiers": [
     {"identifier": "10.1089/aivt.2021.0010", "relation": "isDocumentedBy", "resource_type": "publication-article", "scheme": "doi"},
+    {"identifier": "10.64898/2026.12.28.777156", "relation": "isDescribedBy", "resource_type": "publication-preprint", "scheme": "doi"},
     {"identifier": "10.5281/zenodo.13353286", "relation": "isSupplementTo", "scheme": "doi"}
   ],
   "grants": [
