@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this dashboard or its plots, please cite the underlying AOP-Wiki RDF paper and the dataset DOI."
+message: "If you use this dashboard or its plots, please cite the dashboard preprint, the underlying AOP-Wiki RDF paper and the dataset DOI."
 title: AOP-Wiki RDF Dashboard
 type: software
 version: "2.2"
@@ -32,7 +32,7 @@ preferred-citation:
   title: "Providing Adverse Outcome Pathways from the AOP-Wiki in a Semantic Web Format to Increase Usability and Accessibility of the Content"
   year: 2022
   month: 2
-  day: 25
+  date-published: "2022-02-25"
   journal: Applied In Vitro Toxicology
   volume: 8
   issue: 1
@@ -40,6 +40,20 @@ preferred-citation:
   end: 13
   doi: 10.1089/aivt.2021.0010
   url: https://doi.org/10.1089/aivt.2021.0010
+references:
+  - type: article
+    status: preprint
+    authors:
+      - family-names: Martens
+        given-names: Marvin
+        orcid: "https://orcid.org/0000-0003-2230-0840"
+    title: "AOP-Wiki RDF Dashboard: following the AOP-Wiki across releases with transparent SPARQL queries"
+    year: 2026
+    month: 12
+    journal: bioRxiv
+    doi: 10.64898/2026.12.28.777156
+    url: https://doi.org/10.64898/2026.12.28.777156
+    notes: "Preprint describing this dashboard."
 identifiers:
   - type: doi
     value: "10.5281/zenodo.21384259"
